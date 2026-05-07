@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Nexus — AI Advisory OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+/* ════════════════════════════════════════
+   NEXUS AI ADVISORY OS — DESIGN TOKENS
+════════════════════════════════════════ */
+:root {
+  --gold:#C9A84C; --gold-light:#E8C87A; --gold-dim:#8A6F32;
+  --obsidian:#0A0A0F; --onyx:#111118; --carbon:#16161E;
+  --graphite:#1E1E28; --slate:#252532; --fog:#3A3A4E;
+  --silver:#8A8A9E; --pearl:#B8B8CC; --snow:#E8E8F0; --white:#F5F5FA;
+  --emerald:#1DB87A; --crimson:#E84545; --sapphire:#3A8EF6;
+  --amber-soft:#F0A832; --violet:#9B7EF8;
+  --font-display:'Cormorant Garamond',Georgia,serif;
+  --font-body:'Syne',system-ui,sans-serif;
+  --font-mono:'DM Mono','Courier New',monospace;
+  --topbar-h:52px; --bottombar-h:64px; --sidebar-w:240px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:14px}
+body{background:var(--obsidian);color:var(--snow);font-family:var(--font-body);font-size:13px;min-height:100dvh;overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.022;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E")}
+::-webkit-scrollbar{width:3px;height:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--fog);border-radius:3px}
+
+/* ── LAYOUT ── */
+.shell{display:grid;grid-template-columns:var(--sidebar-w) 1fr;grid-template-rows:var(--topbar-h) 1fr;height:100dvh;overflow:hidden}
+
+/* ── TOPBAR ── */
+.topbar{grid-column:1/-1;background:var(--onyx);border-bottom:1px solid rgba(201,168,76,.12);display:flex;align-items:center;padding:0 16px 0 0;position:relative;z-index:200}
+.brand{width:var(--sidebar-w);flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 16px;border-right:1px solid rgba(255,255,255,.05);height:100%}
+.brand-gem svg{width:28px;height:28px}
+.brand-name{font-family:var(--font-body);font-weight:800;font-size:14px;letter-spacing:.15em;color:var(--white);text-transform:uppercase;line-height:1}
+.brand-tagline{font-family:var(--font-mono);font-size:8px;color:var(--gold);letter-spacing:.2em;text-transform:uppercase;margin-top:3px;display:block}
+.topbar-center{flex:1;display:flex;align-items:center;gap:6px;padding:0 16px;overflow:hidden}
+.status-pip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border:1px solid rgba(255,255,255,.07);border-radius:20px;font-family:var(--font-mono);font-size:9px;color:var(--silver);white-space:nowrap;background:rgba(255,255,255,.02)}
+.pip-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.pip-dot.green{background:var(--emerald);animation:blink 2s infinite}
+.pip-dot.gold{background:var(--gold);animation:blink 2.4s infinite}
+.pip-dot.blue{background:var(--sapphire);animation:blink 1.8s infinite}
+.pip-dot.red{background:var(--crimson);animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.topbar-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.clock-display{font-family:var(--font-mono);text-align:right}
+.clock-display .time{color:var(--white);font-size:12px;display:block}
+.clock-display .date{color:var(--silver);font-size:8.5px;display:block;letter-spacing:.1em}
+.icon-btn{width:30px;height:30px;border:1px solid rgba(255,255,255,.08);border-radius:8px;background:transparent;color:var(--silver);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;position:relative;font-size:14px}
+.icon-btn:hover{border-color:rgba(201,168,76,.35);color:var(--gold)}
+.notif-badge{position:absolute;top:5px;right:5px;width:5px;height:5px;background:var(--crimson);border-radius:50%}
+.avatar-btn{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--gold-dim),var(--gold));border:2px solid rgba(201,168,76,.35);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--obsidian);cursor:pointer;font-family:var(--font-body)}
+.hamburger{display:none;width:36px;height:36px;border:1px solid rgba(255,255,255,.1);border-radius:9px;background:transparent;cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0;flex-shrink:0}
+.hamburger span{display:block;width:16px;height:1.5px;background:var(--silver);border-radius:1px;transition:all .2s}
+.hamburger.open span:nth-child(1){transform:rotate(45deg) translate(4px,4px)}
+.hamburger.open span:nth-child(2){opacity:0;transform:scaleX(0)}
+.hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(4px,-4px)}
+
+/* ── DB CONNECTION INDICATOR ── */
+.db-status{display:flex;align-items:center;gap:5px;font-family:var(--font-mono);font-size:9px;padding:3px 9px;border-radius:20px;border:1px solid;white-space:nowrap;flex-shrink:0}
+.db-status.connected{color:var(--emerald);border-color:rgba(29,184,122,.25);background:rgba(29,184,122,.06)}
+.db-status.disconnected{color:var(--crimson);border-color:rgba(232,69,69,.25);background:rgba(232,69,69,.06)}
+.db-status.connecting{color:var(--amber-soft);border-color:rgba(240,168,50,.25);background:rgba(240,168,50,.06)}
+
+/* ── SIDEBAR ── */
+.sidebar{background:var(--onyx);border-right:1px solid rgba(255,255,255,.05);overflow-y:auto;display:flex;flex-direction:column}
+.nav-section{padding:14px 0 4px}
+.nav-section-label{font-family:var(--font-mono);font-size:8.5px;letter-spacing:.2em;color:var(--fog);text-transform:uppercase;padding:0 16px 6px;display:block}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 16px;cursor:pointer;transition:all .13s;position:relative;color:var(--silver);font-size:12px;font-weight:500;letter-spacing:.02em;user-select:none}
+.nav-item:hover{color:var(--snow);background:rgba(255,255,255,.035)}
+.nav-item.active{color:var(--gold);background:rgba(201,168,76,.06)}
+.nav-item.active::before{content:'';position:absolute;left:0;top:4px;bottom:4px;width:2.5px;background:var(--gold);border-radius:0 2px 2px 0}
+.nav-ico{width:16px;height:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px}
+.nav-lbl{flex:1}
+.nav-chip{font-family:var(--font-mono);font-size:9px;padding:1px 6px;border-radius:10px;border:1px solid;flex-shrink:0}
+.nav-chip.gold{color:var(--gold);border-color:rgba(201,168,76,.3);background:rgba(201,168,76,.08)}
+.nav-chip.blue{color:var(--sapphire);border-color:rgba(58,142,246,.3);background:rgba(58,142,246,.08)}
+.nav-chip.red{color:var(--crimson);border-color:rgba(232,69,69,.3);background:rgba(232,69,69,.08)}
+.nav-chip.green{color:var(--emerald);border-color:rgba(29,184,122,.3);background:rgba(29,184,122,.08)}
+.nav-chip.muted{color:var(--silver);border-color:rgba(138,138,158,.2);background:rgba(138,138,158,.06)}
+.sidebar-footer{margin-top:auto;padding:14px;border-top:1px solid rgba(255,255,255,.05)}
+.orbit-card{background:rgba(201,168,76,.05);border:1px solid rgba(201,168,76,.14);border-radius:10px;padding:12px}
+.orbit-title{font-size:11px;font-weight:600;color:var(--gold);letter-spacing:.04em;margin-bottom:3px;display:flex;align-items:center;gap:6px}
+.orbit-dot{width:5px;height:5px;border-radius:50%;background:var(--emerald);animation:blink 2s infinite}
+.orbit-sub{font-size:10px;color:var(--silver);line-height:1.5;margin-bottom:8px}
+.orbit-btn{width:100%;padding:5px 0;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.25);border-radius:6px;color:var(--gold);font-family:var(--font-mono);font-size:9px;letter-spacing:.1em;cursor:pointer;text-transform:uppercase;transition:background .15s}
+.orbit-btn:hover{background:rgba(201,168,76,.18)}
+
+/* ── MAIN ── */
+.main{overflow-y:auto;overflow-x:hidden;background:var(--obsidian)}
+
+/* ── OVERLAY ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:150;backdrop-filter:blur(2px)}
+
+/* ── BOTTOM TABS ── */
+.bottom-tabs{display:none;position:fixed;bottom:0;left:0;right:0;height:var(--bottombar-h);background:var(--onyx);border-top:1px solid rgba(201,168,76,.12);z-index:200;padding-bottom:env(safe-area-inset-bottom)}
+.bottom-tabs-inner{display:flex;height:100%}
+.btab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;color:var(--silver);font-family:var(--font-mono);font-size:8px;letter-spacing:.05em;transition:color .15s;position:relative;padding-bottom:2px}
+.btab.active{color:var(--gold)}
+.btab.active::before{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;background:var(--gold);border-radius:0 0 2px 2px}
+.btab-ico{font-size:17px;line-height:1}
+.btab-lbl{text-transform:uppercase}
+
+/* ── PANELS ── */
+.panel{display:none}
+.panel.active{display:block;animation:panelIn .2s ease}
+@keyframes panelIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SECTION HEADER ── */
+.sec-header{display:flex;align-items:flex-end;justify-content:space-between;padding:24px 20px 0;margin-bottom:18px}
+.sec-title{font-family:var(--font-display);font-size:30px;font-weight:300;color:var(--white);letter-spacing:-.015em;line-height:1.1}
+.sec-title em{color:var(--gold);font-style:italic}
+.sec-sub{font-family:var(--font-mono);font-size:9px;color:var(--silver);letter-spacing:.14em;text-transform:uppercase;margin-top:4px}
+.sec-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:7px;font-size:11px;font-family:var(--font-body);font-weight:500;letter-spacing:.03em;cursor:pointer;transition:all .15s;border:1px solid transparent;white-space:nowrap}
+.btn-ghost{background:transparent;border-color:rgba(255,255,255,.1);color:var(--silver)}
+.btn-ghost:hover{border-color:rgba(201,168,76,.3);color:var(--gold)}
+.btn-gold{background:rgba(201,168,76,.1);border-color:rgba(201,168,76,.3);color:var(--gold)}
+.btn-gold:hover{background:rgba(201,168,76,.2)}
+.btn-danger{background:rgba(232,69,69,.08);border-color:rgba(232,69,69,.25);color:var(--crimson)}
+.btn-danger:hover{background:rgba(232,69,69,.15)}
+.btn-sm{padding:4px 9px;font-size:10px}
+
+/* ── CONTENT ── */
+.content{padding:0 20px 28px;display:flex;flex-direction:column;gap:16px}
+
+/* ── KPI ROW ── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{background:var(--carbon);border:1px solid rgba(255,255,255,.055);border-radius:12px;padding:16px 16px 18px;position:relative;overflow:hidden;transition:border-color .2s,transform .15s;cursor:default}
+.kpi:hover{border-color:rgba(201,168,76,.18);transform:translateY(-1px)}
+.kpi-accent{position:absolute;bottom:0;left:14px;right:14px;height:2px;border-radius:1px}
+.kpi-accent.gold{background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.kpi-accent.green{background:linear-gradient(90deg,transparent,var(--emerald),transparent)}
+.kpi-accent.blue{background:linear-gradient(90deg,transparent,var(--sapphire),transparent)}
+.kpi-accent.amber{background:linear-gradient(90deg,transparent,var(--amber-soft),transparent)}
+.kpi-accent.violet{background:linear-gradient(90deg,transparent,var(--violet),transparent)}
+.kpi-accent.red{background:linear-gradient(90deg,transparent,var(--crimson),transparent)}
+.kpi-label{font-family:var(--font-mono);font-size:8.5px;color:var(--silver);letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+.kpi-value{font-family:var(--font-display);font-size:32px;font-weight:500;color:var(--white);line-height:1;letter-spacing:-.02em}
+.kpi-unit{font-size:16px;color:var(--silver);font-weight:300}
+.kpi-delta{margin-top:7px;font-family:var(--font-mono);font-size:9.5px;display:flex;align-items:center;gap:3px}
+.kpi-delta.up{color:var(--emerald)}.kpi-delta.down{color:var(--crimson)}.kpi-delta.flat{color:var(--silver)}
+
+/* ── CARD ── */
+.card{background:var(--carbon);border:1px solid rgba(255,255,255,.055);border-radius:12px;padding:18px;transition:border-color .2s}
+.card:hover{border-color:rgba(255,255,255,.09)}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:13px;font-weight:600;color:var(--snow);letter-spacing:.02em}
+.card-meta{font-family:var(--font-mono);font-size:8.5px;color:var(--silver);letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
+
+/* ── GRID ── */
+.two-col{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.two-col-eq{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:3px}
+.tab{padding:4px 9px;border-radius:6px;font-family:var(--font-mono);font-size:9px;cursor:pointer;color:var(--silver);border:1px solid transparent;transition:all .14s}
+.tab:hover,.tab.active{color:var(--gold);background:rgba(201,168,76,.07);border-color:rgba(201,168,76,.2)}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:left;font-family:var(--font-mono);font-size:8.5px;color:var(--fog);letter-spacing:.14em;text-transform:uppercase;padding:0 0 10px;border-bottom:1px solid rgba(255,255,255,.05)}
+.tbl td{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.035);font-size:12px;color:var(--pearl);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{color:var(--snow)}
+.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ── CLI DOT ── */
+.cli-dot{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;color:var(--obsidian)}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:20px;font-family:var(--font-mono);font-size:9px;letter-spacing:.06em;border:1px solid;white-space:nowrap}
+.badge.active{background:rgba(29,184,122,.1);color:var(--emerald);border-color:rgba(29,184,122,.22)}
+.badge.proposal{background:rgba(58,142,246,.1);color:var(--sapphire);border-color:rgba(58,142,246,.22)}
+.badge.invoice{background:rgba(240,168,50,.1);color:var(--amber-soft);border-color:rgba(240,168,50,.22)}
+.badge.closed{background:rgba(201,168,76,.1);color:var(--gold);border-color:rgba(201,168,76,.22)}
+.badge.prospect{background:rgba(138,138,158,.1);color:var(--silver);border-color:rgba(138,138,158,.18)}
+.badge.danger{background:rgba(232,69,69,.1);color:var(--crimson);border-color:rgba(232,69,69,.22)}
+.badge.violet{background:rgba(155,126,248,.1);color:var(--violet);border-color:rgba(155,126,248,.22)}
+.badge.running{background:rgba(29,184,122,.1);color:var(--emerald);border-color:rgba(29,184,122,.22)}
+.badge.idle{background:rgba(240,168,50,.1);color:var(--amber-soft);border-color:rgba(240,168,50,.22)}
+.badge.paused{background:rgba(138,138,158,.1);color:var(--silver);border-color:rgba(138,138,158,.18)}
+
+/* ── FEED ── */
+.feed{display:flex;flex-direction:column;gap:1px;max-height:280px;overflow-y:auto}
+.feed-item{display:flex;align-items:flex-start;gap:10px;padding:9px 8px;border-radius:7px;cursor:pointer;transition:background .13s}
+.feed-item:hover{background:rgba(255,255,255,.03)}
+.feed-dot{width:6px;height:6px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.feed-body{flex:1;min-width:0}
+.feed-text{font-size:12px;color:var(--pearl);line-height:1.45}
+.feed-text strong{color:var(--snow);font-weight:600}
+.feed-time{font-family:var(--font-mono);font-size:9px;color:var(--fog);margin-top:2px}
+
+/* ── PROGRESS ── */
+.prog-item{margin-bottom:12px}
+.prog-item:last-child{margin-bottom:0}
+.prog-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
+.prog-name{font-size:12px;color:var(--pearl)}
+.prog-val{font-family:var(--font-mono);font-size:11px;color:var(--snow)}
+.prog-track{height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+
+/* ── REV CHART ── */
+.rev-chart{display:flex;align-items:flex-end;gap:6px;height:100px;padding-bottom:20px;position:relative}
+.rev-chart::before{content:'';position:absolute;left:0;right:0;bottom:20px;border-top:1px dashed rgba(255,255,255,.05)}
+.rev-chart::after{content:'';position:absolute;left:0;right:0;bottom:58px;border-top:1px dashed rgba(255,255,255,.03)}
+.rev-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.rev-bar{width:100%;border-radius:3px 3px 0 0;transition:opacity .15s;cursor:pointer}
+.rev-bar:hover{opacity:.75}
+.rev-lbl{font-family:var(--font-mono);font-size:7.5px;color:var(--fog)}
+
+/* ── AGENT CARDS ── */
+.agent-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.agent-card{background:var(--graphite);border:1px solid rgba(255,255,255,.055);border-radius:12px;padding:15px;cursor:pointer;transition:all .18s}
+.agent-card:hover{border-color:rgba(201,168,76,.22);background:var(--slate);transform:translateY(-2px)}
+.agent-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.agent-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.agent-status{display:flex;align-items:center;gap:5px;font-family:var(--font-mono);font-size:9px}
+.agent-name{font-size:13px;font-weight:600;color:var(--snow);margin-bottom:2px}
+.agent-type{font-family:var(--font-mono);font-size:9px;color:var(--silver);letter-spacing:.07em;text-transform:uppercase}
+.agent-stats{display:flex;gap:10px;margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,.05)}
+.agent-stat{flex:1}
+.agent-sv{font-family:var(--font-mono);font-size:14px;font-weight:500;color:var(--snow)}
+.agent-sl{font-size:9px;color:var(--silver);margin-top:2px}
+
+/* ── COMMS ── */
+.comms-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.comm-pod{background:var(--graphite);border:1px solid rgba(255,255,255,.055);border-radius:11px;padding:13px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .16s}
+.comm-pod:hover{border-color:rgba(201,168,76,.22)}
+.comm-ico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.comm-info{flex:1;min-width:0}
+.comm-name{font-size:12px;font-weight:600;color:var(--snow)}
+.comm-sub{font-family:var(--font-mono);font-size:9px;color:var(--silver);margin-top:1px}
+.comm-unread{font-family:var(--font-mono);font-size:11px;font-weight:500;padding:2px 7px;border-radius:10px;border:1px solid;flex-shrink:0}
+
+/* ── INSIGHTS ── */
+.insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.insight-card{background:var(--graphite);border:1px solid rgba(255,255,255,.05);border-radius:11px;padding:15px 15px 13px 19px;cursor:pointer;transition:all .17s;position:relative;overflow:hidden}
+.insight-card:hover{border-color:rgba(201,168,76,.18)}
+.insight-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:11px 0 0 11px}
+.insight-card.gold::before{background:var(--gold)}.insight-card.green::before{background:var(--emerald)}
+.insight-card.blue::before{background:var(--sapphire)}.insight-card.red::before{background:var(--crimson)}
+.insight-card.amber::before{background:var(--amber-soft)}.insight-card.violet::before{background:var(--violet)}
+.insight-tag{font-family:var(--font-mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:7px}
+.insight-text{font-size:12px;color:var(--pearl);line-height:1.55}
+.insight-text strong{color:var(--snow);font-weight:600}
+.insight-ts{font-family:var(--font-mono);font-size:9px;color:var(--fog);margin-top:8px}
+
+/* ── KANBAN ── */
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:start}
+.kan-col{background:var(--graphite);border:1px solid rgba(255,255,255,.05);border-radius:11px;padding:13px}
+.kan-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+.kan-title{font-size:11.5px;font-weight:600;color:var(--snow)}
+.kan-count{font-family:var(--font-mono);font-size:9px;background:rgba(255,255,255,.07);padding:1px 7px;border-radius:8px;color:var(--silver)}
+.kan-card{background:var(--carbon);border:1px solid rgba(255,255,255,.055);border-radius:8px;padding:11px;margin-bottom:7px;cursor:pointer;transition:all .14s}
+.kan-card:last-child{margin-bottom:0}
+.kan-card:hover{border-color:rgba(201,168,76,.2)}
+.kan-card-title{font-size:12px;color:var(--snow);font-weight:500;line-height:1.38;margin-bottom:7px}
+.kan-card-foot{display:flex;align-items:center;justify-content:space-between}
+.priority{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--silver)}
+.p-dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.p-high{background:var(--crimson)}.p-med{background:var(--amber-soft)}.p-low{background:var(--emerald)}
+.tag-chip{font-family:var(--font-mono);font-size:8px;padding:2px 6px;border-radius:4px;background:rgba(255,255,255,.06);color:var(--silver)}
+
+/* ── MARKET ── */
+.market-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.market-card{background:var(--graphite);border:1px solid rgba(255,255,255,.055);border-radius:12px;padding:16px;text-align:center;cursor:pointer;transition:all .18s}
+.market-card:hover{border-color:rgba(201,168,76,.25);transform:translateY(-2px)}
+.market-logo{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin:0 auto 10px}
+.market-name{font-size:12px;font-weight:600;color:var(--snow);margin-bottom:2px}
+.market-type{font-family:var(--font-mono);font-size:8.5px;color:var(--silver);letter-spacing:.1em;margin-bottom:11px}
+.market-rev{font-family:var(--font-display);font-size:22px;font-weight:500;color:var(--white);line-height:1}
+.market-rl{font-size:9px;color:var(--silver);margin-top:2px}
+.market-stars{font-size:9px;color:var(--gold);margin-top:7px;font-family:var(--font-mono)}
+.spark-row{display:flex;align-items:flex-end;gap:4px;height:56px}
+.spark-bar{flex:1;border-radius:2px 2px 0 0;transition:opacity .14s}
+
+/* ── FIN LINES ── */
+.fin-line{display:flex;justify-content:space-between;align-items:center;padding:10px 13px;border-radius:8px;margin-bottom:6px;font-size:12.5px}
+.fin-line.income{background:rgba(201,168,76,.05);border:1px solid rgba(201,168,76,.1)}
+.fin-line.expense{background:rgba(58,142,246,.04);border:1px solid rgba(58,142,246,.09)}
+.fin-line.total{background:rgba(29,184,122,.07);border:1px solid rgba(29,184,122,.18)}
+.fin-lbl{color:var(--pearl)}
+.fin-val.pos{font-family:var(--font-mono);color:var(--gold)}
+.fin-val.neg{font-family:var(--font-mono);color:var(--crimson)}
+.fin-val.tot{font-family:var(--font-mono);font-size:14px;font-weight:500;color:var(--emerald)}
+.inv-card{background:var(--graphite);border:1px solid rgba(255,255,255,.06);border-radius:9px;padding:12px;margin-bottom:8px}
+.inv-card:last-child{margin-bottom:0}
+.funnel-step{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:rgba(255,255,255,.03);border-radius:7px;margin-bottom:5px;font-size:12px}
+.funnel-step:last-child{margin-bottom:0;background:rgba(201,168,76,.06);border:1px solid rgba(201,168,76,.14)}
+.funnel-val{font-family:var(--font-mono);color:var(--snow);font-size:13px}
+.funnel-arrow{font-size:9px;color:var(--fog);text-align:center;padding:2px 0}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.modal-overlay.hidden{display:none}
+.modal{background:var(--carbon);border:1px solid rgba(201,168,76,.18);border-radius:16px;padding:28px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;position:relative}
+.modal-title{font-family:var(--font-display);font-size:24px;font-weight:400;color:var(--white);margin-bottom:4px}
+.modal-title em{color:var(--gold);font-style:italic}
+.modal-sub{font-family:var(--font-mono);font-size:9px;color:var(--silver);letter-spacing:.14em;text-transform:uppercase;margin-bottom:22px}
+.modal-close{position:absolute;top:18px;right:18px;background:transparent;border:none;color:var(--silver);font-size:18px;cursor:pointer;padding:4px}
+.modal-close:hover{color:var(--snow)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-row.full{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-label{font-family:var(--font-mono);font-size:9px;color:var(--silver);letter-spacing:.12em;text-transform:uppercase}
+.form-input,.form-select,.form-textarea{background:var(--graphite);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:9px 12px;color:var(--snow);font-family:var(--font-body);font-size:12px;outline:none;transition:border-color .15s;width:100%}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:rgba(201,168,76,.4)}
+.form-input::placeholder,.form-textarea::placeholder{color:var(--fog)}
+.form-select{cursor:pointer}
+.form-select option{background:var(--graphite);color:var(--snow)}
+.form-textarea{resize:vertical;min-height:80px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.06)}
+
+/* ── LOADING SKELETON ── */
+.skeleton{background:linear-gradient(90deg,var(--graphite) 25%,var(--slate) 50%,var(--graphite) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.skel-row{height:36px;margin-bottom:8px}
+.skel-kpi{height:90px;border-radius:12px}
+
+/* ── TOAST ── */
+.toast-container{position:fixed;top:68px;right:20px;z-index:600;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--graphite);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px 16px;font-size:12px;color:var(--snow);display:flex;align-items:center;gap:10px;pointer-events:all;animation:toastIn .25s ease;min-width:260px;max-width:340px}
+.toast.success{border-color:rgba(29,184,122,.3);background:rgba(29,184,122,.08)}
+.toast.error{border-color:rgba(232,69,69,.3);background:rgba(232,69,69,.08)}
+.toast.info{border-color:rgba(201,168,76,.25);background:rgba(201,168,76,.06)}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:48px 20px;color:var(--silver)}
+.empty-state-icon{font-size:36px;margin-bottom:12px;opacity:.4}
+.empty-state-text{font-family:var(--font-display);font-size:20px;font-weight:300;color:var(--pearl);margin-bottom:6px}
+.empty-state-sub{font-size:12px;color:var(--silver)}
+
+/* ── SETUP BANNER ── */
+.setup-banner{background:rgba(201,168,76,.06);border:1px solid rgba(201,168,76,.2);border-radius:12px;padding:20px 24px;margin:20px;display:flex;align-items:center;gap:16px}
+.setup-banner.hidden{display:none}
+.setup-icon{font-size:28px;flex-shrink:0}
+.setup-text{flex:1}
+.setup-title{font-size:14px;font-weight:600;color:var(--gold);margin-bottom:3px}
+.setup-desc{font-size:12px;color:var(--silver);line-height:1.5}
+.setup-actions{display:flex;gap:8px;flex-shrink:0}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1024px){
+  :root{--sidebar-w:200px}
+  .kpi-row{grid-template-columns:repeat(2,1fr)}
+  .two-col,.two-col-eq{grid-template-columns:1fr}
+  .agent-grid{grid-template-columns:1fr 1fr}
+  .comms-grid{grid-template-columns:1fr 1fr}
+  .market-grid{grid-template-columns:1fr 1fr}
+  .insight-grid{grid-template-columns:1fr}
+  .kanban{grid-template-columns:1fr 1fr}
+  .topbar-center .status-pip:nth-child(n+3){display:none}
+}
+@media(max-width:768px){
+  body{overflow-x:hidden}
+  .shell{grid-template-columns:1fr;grid-template-rows:var(--topbar-h) 1fr}
+  .topbar{padding:0 12px;gap:10px}
+  .brand{width:auto;border-right:none;padding:0;gap:8px;flex-shrink:0}
+  .brand-tagline{display:none}
+  .topbar-center{display:none}
+  .clock-display .date{display:none}
+  .hamburger{display:flex}
+  .db-status span:last-child{display:none}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:280px;z-index:300;transform:translateX(-100%);transition:transform .28s cubic-bezier(.4,0,.2,1);padding-top:0}
+  .sidebar.open{transform:translateX(0)}
+  .overlay{display:block;opacity:0;pointer-events:none;transition:opacity .28s}
+  .overlay.visible{opacity:1;pointer-events:all}
+  .bottom-tabs{display:flex}
+  .main{padding-bottom:var(--bottombar-h)}
+  .sec-header{flex-direction:column;align-items:flex-start;gap:12px;padding:20px 16px 0;margin-bottom:16px}
+  .sec-title{font-size:26px}
+  .sec-actions{width:100%;justify-content:flex-end}
+  .content{padding:0 16px 24px;gap:14px}
+  .kpi-row{grid-template-columns:1fr 1fr}
+  .agent-grid{grid-template-columns:1fr}
+  .comms-grid{grid-template-columns:1fr 1fr}
+  .market-grid{grid-template-columns:1fr 1fr}
+  .insight-grid{grid-template-columns:1fr}
+  .kanban{display:flex;overflow-x:auto;gap:10px;-webkit-overflow-scrolling:touch}
+  .kan-col{min-width:220px;flex-shrink:0}
+  .tbl .hide-mobile{display:none}
+  .form-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     SUPABASE CONFIG — EDIT THESE TWO
+══════════════════════════════════ -->
+<script>
+// ┌─────────────────────────────────────────────────────────────┐
+// │  PASTE YOUR SUPABASE CREDENTIALS HERE                       │
+// │  Get them from: supabase.com → Project Settings → API       │
+// └─────────────────────────────────────────────────────────────┘
+const SUPABASE_URL = 'https://lpjqorihvuzckuolxagx.supabase.co';        // e.g. https://abcxyz.supabase.co
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxwanFvcmlodnV6Y2t1b2x4YWd4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc5MTk4NjksImV4cCI6MjA5MzQ5NTg2OX0.j_Sa9X-sA4Il-S8EqOL6dcvN09gluLSNh_9sCDyo4pI'; // your anon/public key
+
+const { createClient } = supabase;
+let db = null;
+let DB_READY = false;
+
+async function initSupabase() {
+  if (!SUPABASE_URL.includes('supabase.co') || SUPABASE_ANON_KEY === 'YOUR_SUPABASE_ANON_KEY') {
+    updateDbStatus('disconnected', '⚠ Not configured');
+    document.getElementById('setup-banner').classList.remove('hidden');
+    loadFallbackData();
+    return;
+  }
+  try {
+    updateDbStatus('connecting', '◌ Connecting...');
+    db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const { error } = await db.from('clients').select('count', { count: 'exact', head: true });
+    if (error) throw error;
+    DB_READY = true;
+    updateDbStatus('connected', '● Supabase Live');
+    toast('Connected to Supabase', 'success');
+    loadAllData();
+  } catch(e) {
+    updateDbStatus('disconnected', '✕ DB Error');
+    toast('Supabase connection failed: ' + e.message, 'error');
+    loadFallbackData();
+  }
+}
+
+function updateDbStatus(state, label) {
+  const el = document.getElementById('db-status');
+  el.className = 'db-status ' + state;
+  el.textContent = label;
+}
+</script>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ADD MODALS -->
+<div class="modal-overlay hidden" id="modal-overlay">
+
+  <!-- CLIENT MODAL -->
+  <div class="modal hidden" id="modal-client">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">Add <em>Client</em></div>
+    <div class="modal-sub">Clients & Prospects · CRM</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Company Name *</label><input class="form-input" id="f-company" placeholder="Acme Corp" /></div>
+      <div class="form-group"><label class="form-label">Contact Name</label><input class="form-input" id="f-contact" placeholder="Jane Smith" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Industry</label><input class="form-input" id="f-industry" placeholder="Healthcare, Logistics..." /></div>
+      <div class="form-group"><label class="form-label">Monthly Value ($)</label><input class="form-input" id="f-mrr" type="number" placeholder="5000" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Stage</label>
+        <select class="form-select" id="f-stage">
+          <option value="prospect">Prospect</option>
+          <option value="proposal">Proposal Sent</option>
+          <option value="active">Active Client</option>
+          <option value="invoice">Invoice Sent</option>
+          <option value="closed">Closed</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Next Action</label><input class="form-input" id="f-next" placeholder="Intro call, Follow up..." /></div>
+    </div>
+    <div class="form-row full">
+      <div class="form-group"><label class="form-label">Notes</label><textarea class="form-textarea" id="f-notes" placeholder="Any context about this client or deal..."></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-gold" onclick="saveClient()">Save Client</button>
+    </div>
+  </div>
+
+  <!-- AGENT MODAL -->
+  <div class="modal hidden" id="modal-agent">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">Deploy <em>Agent</em></div>
+    <div class="modal-sub">AI Agents & Apps</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Agent Name *</label><input class="form-input" id="fa-name" placeholder="LeadBot v2" /></div>
+      <div class="form-group"><label class="form-label">Type</label><input class="form-input" id="fa-type" placeholder="Lead Qual, Reporting..." /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Status</label>
+        <select class="form-select" id="fa-status">
+          <option value="running">Running</option>
+          <option value="idle">Idle</option>
+          <option value="paused">Paused</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Health Score</label><input class="form-input" id="fa-health" placeholder="A+, A, B..." /></div>
+    </div>
+    <div class="form-row full">
+      <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="fa-desc" placeholder="What this agent does..."></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-gold" onclick="saveAgent()">Deploy Agent</button>
+    </div>
+  </div>
+
+  <!-- CAMPAIGN MODAL -->
+  <div class="modal hidden" id="modal-campaign">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">New <em>Campaign</em></div>
+    <div class="modal-sub">Sales & Marketing</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Campaign Name *</label><input class="form-input" id="fc-name" placeholder="OC SMB Outreach Q3" /></div>
+      <div class="form-group"><label class="form-label">Channel</label><input class="form-input" id="fc-channel" placeholder="Email, LinkedIn, Cold call..." /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Status</label>
+        <select class="form-select" id="fc-status">
+          <option value="active">Live</option>
+          <option value="draft">Draft</option>
+          <option value="paused">Paused</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Target Audience</label><input class="form-input" id="fc-audience" placeholder="OC SMBs, Healthcare..." /></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-gold" onclick="saveCampaign()">Launch Campaign</button>
+    </div>
+  </div>
+
+  <!-- INVOICE MODAL -->
+  <div class="modal hidden" id="modal-invoice">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">New <em>Invoice</em></div>
+    <div class="modal-sub">Financials · Accounts Receivable</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Client *</label><input class="form-input" id="fi-client" placeholder="Company name" /></div>
+      <div class="form-group"><label class="form-label">Amount ($) *</label><input class="form-input" id="fi-amount" type="number" placeholder="5000" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Due Date</label><input class="form-input" id="fi-due" type="date" /></div>
+      <div class="form-group"><label class="form-label">Status</label>
+        <select class="form-select" id="fi-status">
+          <option value="draft">Draft</option>
+          <option value="sent">Sent</option>
+          <option value="paid">Paid</option>
+          <option value="overdue">Overdue</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row full">
+      <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="fi-desc" placeholder="Services rendered..."></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-gold" onclick="saveInvoice()">Create Invoice</button>
+    </div>
+  </div>
+
+  <!-- PRODUCT MODAL -->
+  <div class="modal hidden" id="modal-product">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">Add <em>Feature</em></div>
+    <div class="modal-sub">Product Management · Kanban</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Feature Title *</label><input class="form-input" id="fp-title" placeholder="ORBIT audit trail export" /></div>
+      <div class="form-group"><label class="form-label">Column</label>
+        <select class="form-select" id="fp-col">
+          <option value="backlog">Backlog</option>
+          <option value="inprogress">In Progress</option>
+          <option value="review">Review</option>
+          <option value="shipped">Shipped</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Priority</label>
+        <select class="form-select" id="fp-priority">
+          <option value="high">High</option>
+          <option value="med">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Tag</label><input class="form-input" id="fp-tag" placeholder="NEXUS, AGENTS, COMMS..." /></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-gold" onclick="saveProduct()">Add to Board</button>
+    </div>
+  </div>
+
+  <!-- MARKETPLACE MODAL -->
+  <div class="modal hidden" id="modal-listing">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">New <em>Listing</em></div>
+    <div class="modal-sub">Marketplace Management</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Listing Title *</label><input class="form-input" id="fl-title" placeholder="AI Automation Consulting" /></div>
+      <div class="form-group"><label class="form-label">Platform</label>
+        <select class="form-select" id="fl-platform">
+          <option value="Upwork">Upwork</option>
+          <option value="Fiverr">Fiverr</option>
+          <option value="LinkedIn">LinkedIn</option>
+          <option value="Clutch">Clutch</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Revenue This Month ($)</label><input class="form-input" id="fl-revenue" type="number" placeholder="1200" /></div>
+      <div class="form-group"><label class="form-label">Rating</label><input class="form-input" id="fl-rating" placeholder="4.9" /></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-gold" onclick="saveListing()">Add Listing</button>
+    </div>
+  </div>
+
+  <!-- INSIGHT MODAL -->
+  <div class="modal hidden" id="modal-insight">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">Add <em>Insight</em></div>
+    <div class="modal-sub">Intelligence & Signals</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Title *</label><input class="form-input" id="fis-title" placeholder="Key finding or alert" /></div>
+      <div class="form-group"><label class="form-label">Type</label>
+        <select class="form-select" id="fis-type">
+          <option value="red">Action Required</option>
+          <option value="green">Opportunity</option>
+          <option value="gold">Strategic</option>
+          <option value="blue">Market Signal</option>
+          <option value="amber">Watch</option>
+          <option value="violet">Growth Lever</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row full">
+      <div class="form-group"><label class="form-label">Detail *</label><textarea class="form-textarea" id="fis-detail" placeholder="Full insight or analysis..."></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-gold" onclick="saveInsight()">Add Insight</button>
+    </div>
+  </div>
+
+</div><!-- /modal-overlay -->
+
+<!-- SHELL -->
+<div class="shell">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <button class="hamburger" id="hamburger" onclick="toggleSidebar()">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="brand">
+      <div class="brand-gem">
+        <svg viewBox="0 0 28 28" fill="none"><rect x="1" y="1" width="26" height="26" rx="6" stroke="#C9A84C" stroke-width="1.5"/><circle cx="14" cy="14" r="5" stroke="#C9A84C" stroke-width="1.5"/><circle cx="14" cy="14" r="2" fill="#C9A84C"/><line x1="14" y1="4" x2="14" y2="7" stroke="#C9A84C" stroke-width="1" opacity=".5"/><line x1="14" y1="21" x2="14" y2="24" stroke="#C9A84C" stroke-width="1" opacity=".5"/><line x1="4" y1="14" x2="7" y2="14" stroke="#C9A84C" stroke-width="1" opacity=".5"/><line x1="21" y1="14" x2="24" y2="14" stroke="#C9A84C" stroke-width="1" opacity=".5"/></svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">Nexus</div>
+        <span class="brand-tagline">AI Advisory OS</span>
+      </div>
+    </div>
+    <div class="topbar-center">
+      <div class="status-pip"><span class="pip-dot green"></span><span id="pip-agents">7 Agents Live</span></div>
+      <div class="status-pip"><span class="pip-dot gold"></span><span id="pip-proposals">– Proposals</span></div>
+      <div class="status-pip"><span class="pip-dot blue"></span><span id="pip-clients">– Clients</span></div>
+      <div class="status-pip"><span class="pip-dot red"></span><span id="pip-overdue">– Overdue</span></div>
+    </div>
+    <div class="topbar-right">
+      <div id="db-status" class="db-status connecting">◌ Connecting...</div>
+      <div class="clock-display">
+        <span class="time" id="clk-time">–</span>
+        <span class="date" id="clk-date">–</span>
+      </div>
+      <button class="icon-btn" onclick="showPanel('intel')">⊕<div class="notif-badge"></div></button>
+      <div class="avatar-btn">AA</div>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div style="display:none;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.06);background:var(--onyx)" id="drawer-header">
+      <svg width="22" height="22" viewBox="0 0 28 28" fill="none"><rect x="1" y="1" width="26" height="26" rx="6" stroke="#C9A84C" stroke-width="1.5"/><circle cx="14" cy="14" r="5" stroke="#C9A84C" stroke-width="1.5"/><circle cx="14" cy="14" r="2" fill="#C9A84C"/></svg>
+      <div style="font-family:var(--font-body);font-weight:800;font-size:13px;letter-spacing:.15em;color:var(--white);text-transform:uppercase;flex:1">Nexus</div>
+      <button onclick="toggleSidebar()" style="background:transparent;border:none;color:var(--silver);font-size:16px;cursor:pointer">✕</button>
+    </div>
+    <div class="nav-section">
+      <span class="nav-section-label">Command</span>
+      <div class="nav-item active" id="nav-overview" onclick="showPanel('overview')"><span class="nav-ico">◈</span><span class="nav-lbl">Overview</span></div>
+      <div class="nav-item" id="nav-intel" onclick="showPanel('intel')"><span class="nav-ico">◎</span><span class="nav-lbl">Intelligence</span><span class="nav-chip red" id="chip-intel">–</span></div>
+    </div>
+    <div class="nav-section">
+      <span class="nav-section-label">Revenue</span>
+      <div class="nav-item" id="nav-clients" onclick="showPanel('clients')"><span class="nav-ico">◻</span><span class="nav-lbl">Clients & Prospects</span><span class="nav-chip blue" id="chip-clients">–</span></div>
+      <div class="nav-item" id="nav-sales" onclick="showPanel('sales')"><span class="nav-ico">◇</span><span class="nav-lbl">Sales & Marketing</span><span class="nav-chip gold" id="chip-campaigns">–</span></div>
+      <div class="nav-item" id="nav-financials" onclick="showPanel('financials')"><span class="nav-ico">⬡</span><span class="nav-lbl">Financials</span></div>
+    </div>
+    <div class="nav-section">
+      <span class="nav-section-label">Operations</span>
+      <div class="nav-item" id="nav-agents" onclick="showPanel('agents')"><span class="nav-ico">◫</span><span class="nav-lbl">AI Agents & Apps</span><span class="nav-chip green" id="chip-agents">–</span></div>
+      <div class="nav-item" id="nav-products" onclick="showPanel('products')"><span class="nav-ico">▣</span><span class="nav-lbl">Product Management</span></div>
+      <div class="nav-item" id="nav-comms" onclick="showPanel('comms')"><span class="nav-ico">◉</span><span class="nav-lbl">Communications</span><span class="nav-chip red">3</span></div>
+    </div>
+    <div class="nav-section">
+      <span class="nav-section-label">Channels</span>
+      <div class="nav-item" id="nav-marketplace" onclick="showPanel('marketplace')"><span class="nav-ico">◈</span><span class="nav-lbl">Marketplaces</span></div>
+      <div class="nav-item"><span class="nav-ico">↗</span><span class="nav-lbl">Client Platform</span><span class="nav-chip muted">ext</span></div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="orbit-card">
+        <div class="orbit-title"><span class="orbit-dot"></span> ORBIT Synced</div>
+        <div class="orbit-sub">IAM bridge active. Last sync 4m ago.</div>
+        <button class="orbit-btn">View Sync Log</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main" id="main">
+
+    <!-- SETUP BANNER -->
+    <div class="setup-banner hidden" id="setup-banner">
+      <div class="setup-icon">⚡</div>
+      <div class="setup-text">
+        <div class="setup-title">Connect Your Supabase Database</div>
+        <div class="setup-desc">Open this file, find <code style="color:var(--gold);background:rgba(201,168,76,.1);padding:1px 5px;border-radius:3px">SUPABASE_URL</code> and <code style="color:var(--gold);background:rgba(201,168,76,.1);padding:1px 5px;border-radius:3px">SUPABASE_ANON_KEY</code> at the top of the script, and paste your credentials from supabase.com → Project Settings → API. The dashboard is showing demo data until connected.</div>
+      </div>
+      <div class="setup-actions">
+        <a href="https://supabase.com" target="_blank" class="btn btn-gold btn-sm">Open Supabase ↗</a>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('setup-banner').classList.add('hidden')">Dismiss</button>
+      </div>
+    </div>
+
+    <!-- ══ OVERVIEW ══ -->
+    <div class="panel active" id="panel-overview">
+      <div class="sec-header">
+        <div>
+          <div class="sec-title">Good morning, <em>Abraham.</em></div>
+          <div class="sec-sub" id="overview-date">Loading...</div>
+        </div>
+        <div class="sec-actions">
+          <button class="btn btn-ghost" onclick="loadAllData()">↺ Refresh</button>
+          <button class="btn btn-gold" onclick="openModal('campaign')">+ New Proposal</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="kpi-row" id="overview-kpis">
+          <div class="kpi skeleton skel-kpi"></div>
+          <div class="kpi skeleton skel-kpi"></div>
+          <div class="kpi skeleton skel-kpi"></div>
+          <div class="kpi skeleton skel-kpi"></div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <div><div class="card-title">Revenue Overview</div><div class="card-meta">Monthly · Live from Supabase</div></div>
+              <div class="tabs"><div class="tab active">MRR</div><div class="tab">ARR</div></div>
+            </div>
+            <div class="rev-chart" id="rev-chart">
+              <div style="width:100%;display:flex;align-items:center;justify-content:center;color:var(--silver);font-size:12px;padding-bottom:20px">Loading revenue data...</div>
+            </div>
+            <div style="display:flex;gap:18px;margin-top:12px;padding-top:13px;border-top:1px solid rgba(255,255,255,.05);flex-wrap:wrap" id="rev-totals">
+              <div><div style="font-family:var(--font-mono);font-size:8px;color:var(--silver);letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px">Total MRR</div><div id="tot-mrr" style="font-family:var(--font-display);font-size:22px;font-weight:500;color:var(--white)">–</div></div>
+              <div><div style="font-family:var(--font-mono);font-size:8px;color:var(--silver);letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px">Pipeline</div><div id="tot-pipeline" style="font-family:var(--font-display);font-size:22px;font-weight:500;color:var(--gold)">–</div></div>
+              <div><div style="font-family:var(--font-mono);font-size:8px;color:var(--silver);letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px">Active Clients</div><div id="tot-active" style="font-family:var(--font-display);font-size:22px;font-weight:500;color:var(--emerald)">–</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Activity Feed</div><div class="card-meta">Latest updates</div></div></div>
+            <div class="feed" id="activity-feed"><div class="skeleton skel-row"></div><div class="skeleton skel-row"></div><div class="skeleton skel-row"></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><div class="card-title">Active Pipeline</div></div><button class="btn btn-ghost" onclick="showPanel('clients')" style="font-size:11px">All →</button></div>
+          <div class="tbl-scroll"><div id="pipeline-table"><div class="skeleton skel-row"></div><div class="skeleton skel-row"></div><div class="skeleton skel-row"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ CLIENTS ══ -->
+    <div class="panel" id="panel-clients">
+      <div class="sec-header">
+        <div><div class="sec-title">Clients & <em>Prospects</em></div><div class="sec-sub">CRM · Pipeline · Lifecycle</div></div>
+        <div class="sec-actions">
+          <button class="btn btn-ghost" onclick="loadClients()">↺</button>
+          <button class="btn btn-gold" onclick="openModal('client')">+ Add Contact</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="kpi-row" id="clients-kpis">
+          <div class="kpi skeleton skel-kpi"></div><div class="kpi skeleton skel-kpi"></div>
+          <div class="kpi skeleton skel-kpi"></div><div class="kpi skeleton skel-kpi"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Client Registry</div>
+            <div class="tabs">
+              <div class="tab active" onclick="filterClients('all',this)">All</div>
+              <div class="tab" onclick="filterClients('active',this)">Active</div>
+              <div class="tab" onclick="filterClients('proposal',this)">Proposals</div>
+              <div class="tab" onclick="filterClients('prospect',this)">Prospects</div>
+            </div>
+          </div>
+          <div class="tbl-scroll"><div id="clients-table"><div class="skeleton skel-row"></div><div class="skeleton skel-row"></div><div class="skeleton skel-row"></div></div></div>
+        </div>
+        <div class="two-col-eq">
+          <div class="card"><div class="card-head"><div class="card-title">Pipeline Stages</div></div><div id="pipeline-stages"><div class="skeleton skel-row"></div><div class="skeleton skel-row"></div></div></div>
+          <div class="card"><div class="card-head"><div class="card-title">Source Mix</div></div><div id="source-mix"><div class="skeleton skel-row"></div><div class="skeleton skel-row"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SALES ══ -->
+    <div class="panel" id="panel-sales">
+      <div class="sec-header">
+        <div><div class="sec-title">Sales & <em>Marketing</em></div><div class="sec-sub">Campaigns · Proposals · Funnels</div></div>
+        <div class="sec-actions">
+          <button class="btn btn-ghost" onclick="loadCampaigns()">↺</button>
+          <button class="btn btn-gold" onclick="openModal('campaign')">+ Campaign</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="kpi-row" id="sales-kpis">
+          <div class="kpi skeleton skel-kpi"></div><div class="kpi skeleton skel-kpi"></div>
+          <div class="kpi skeleton skel-kpi"></div><div class="kpi skeleton skel-kpi"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Campaign Tracker</div>
+            <div class="tabs"><div class="tab active">Active</div><div class="tab">All</div></div>
+          </div>
+          <div class="tbl-scroll"><div id="campaigns-table"><div class="skeleton skel-row"></div><div class="skeleton skel-row"></div></div></div>
+        </div>
+        <div class="two-col-eq">
+          <div class="card"><div class="card-head"><div class="card-title">Proposal Pipeline</div></div><div id="proposals-list"><div class="skeleton skel-row"></div><div class="skeleton skel-row"></div></div></div>
+          <div class="card"><div class="card-head"><div class="card-title">Sales Funnel</div></div><div id="sales-funnel"><div class="skeleton skel-row"></div><div class="skeleton skel-row"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ FINANCIALS ══ -->
+    <div class="panel" id="panel-financials">
+      <div class="sec-header">
+        <div><div class="sec-title">Financial <em>Intelligence</em></div><div class="sec-sub">P&amp;L · Cash Flow · AR/AP</div></div>
+        <div class="sec-actions">
+          <button class="btn btn-ghost" onclick="loadFinancials()">↺</button>
+          <button class="btn btn-gold" onclick="openModal('invoice')">+ Invoice</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="kpi-row" id="fin-kpis">
+          <div class="kpi skeleton skel-kpi"></div><div class="kpi skeleton skel-kpi"></div>
+          <div class="kpi skeleton skel-kpi"></div><div class="kpi skeleton skel-kpi"></div>
+        </div>
+        <div class="two-col">
+          <div class="card"><div class="card-head"><div><div class="card-title">P&amp;L Breakdown</div><div class="card-meta" id="pl-month">This Month</div></div></div><div id="pl-lines"><div class="skeleton skel-row"></div><div class="skeleton skel-row"></div><div class="skeleton skel-row"></div></div></div>
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Open Invoices</div><div class="card-meta">Accounts Receivable</div></div></div>
+            <div id="invoices-list"><div class="skeleton skel-row"></div><div class="skeleton skel-row"></div></div>
+            <div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.05)">
+              <div style="font-family:var(--font-mono);font-size:8.5px;color:var(--silver);letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px">Q2 Forecast</div>
+              <div style="display:flex;gap:0;justify-content:space-between;" id="forecast-row">
+                <div style="text-align:center;flex:1;padding:0 8px"><div style="font-family:var(--font-display);font-size:22px;font-weight:500;color:var(--white)" id="fc-conservative">–</div><div style="font-size:8.5px;color:var(--silver);font-family:var(--font-mono);margin-top:3px;letter-spacing:.1em">CONSERVATIVE</div></div>
+                <div style="text-align:center;flex:1;padding:0 8px;border-left:1px solid rgba(255,255,255,.06);border-right:1px solid rgba(255,255,255,.06)"><div style="font-family:var(--font-display);font-size:22px;font-weight:500;color:var(--gold)" id="fc-base">–</div><div style="font-size:8.5px;color:var(--silver);font-family:var(--font-mono);margin-top:3px;letter-spacing:.1em">BASE CASE</div></div>
+                <div style="text-align:center;flex:1;padding:0 8px"><div style="font-family:var(--font-display);font-size:22px;font-weight:500;color:var(--emerald)" id="fc-upside">–</div><div style="font-size:8.5px;color:var(--silver);font-family:var(--font-mono);margin-top:3px;letter-spacing:.1em">UPSIDE</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ AGENTS ══ -->
+    <div class="panel" id="panel-agents">
+      <div class="sec-header">
+        <div><div class="sec-title">AI Agents & <em>Apps</em></div><div class="sec-sub">Crons · Plugins · Integrations</div></div>
+        <div class="sec-actions">
+          <button class="btn btn-ghost" onclick="loadAgents()">↺</button>
+          <button class="btn btn-gold" onclick="openModal('agent')">+ Deploy Agent</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="kpi-row" id="agents-kpis">
+          <div class="kpi skeleton skel-kpi"></div><div class="kpi skeleton skel-kpi"></div>
+          <div class="kpi skeleton skel-kpi"></div><div class="kpi skeleton skel-kpi"></div>
+        </div>
+        <div id="agents-grid" class="agent-grid">
+          <div class="agent-card skeleton" style="height:140px"></div>
+          <div class="agent-card skeleton" style="height:140px"></div>
+          <div class="agent-card skeleton" style="height:140px"></div>
+        </div>
+        <div class="two-col-eq">
+          <div class="card"><div class="card-head"><div class="card-title">Cron Monitor</div></div><div class="tbl-scroll"><div id="crons-table"><div class="skeleton skel-row"></div><div class="skeleton skel-row"></div></div></div></div>
+          <div class="card"><div class="card-head"><div class="card-title">Integrations</div></div><div id="integrations-feed"><div class="skeleton skel-row"></div><div class="skeleton skel-row"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ COMMS ══ -->
+    <div class="panel" id="panel-comms">
+      <div class="sec-header">
+        <div><div class="sec-title">Communications <em>Hub</em></div><div class="sec-sub">Email · Slack · SMS · Signal</div></div>
+        <div class="sec-actions"><button class="btn btn-gold">+ Compose</button></div>
+      </div>
+      <div class="content">
+        <div class="comms-grid">
+          <div class="comm-pod"><div class="comm-ico" style="background:rgba(232,69,69,.12)">✉</div><div class="comm-info"><div class="comm-name">Gmail</div><div class="comm-sub">4 accounts</div></div><div class="comm-unread" style="background:rgba(232,69,69,.1);color:var(--crimson);border-color:rgba(232,69,69,.25)">12</div></div>
+          <div class="comm-pod"><div class="comm-ico" style="background:rgba(58,142,246,.1)">#</div><div class="comm-info"><div class="comm-name">Slack</div><div class="comm-sub">2 workspaces</div></div><div class="comm-unread" style="background:rgba(58,142,246,.1);color:var(--sapphire);border-color:rgba(58,142,246,.25)">7</div></div>
+          <div class="comm-pod"><div class="comm-ico" style="background:rgba(29,184,122,.1)">✆</div><div class="comm-info"><div class="comm-name">SMS</div><div class="comm-sub">Twilio</div></div><div class="comm-unread" style="background:rgba(29,184,122,.1);color:var(--emerald);border-color:rgba(29,184,122,.25)">3</div></div>
+          <div class="comm-pod"><div class="comm-ico" style="background:rgba(201,168,76,.1)">⬡</div><div class="comm-info"><div class="comm-name">Signal</div><div class="comm-sub">Relay mode</div></div><div class="comm-unread" style="background:rgba(201,168,76,.1);color:var(--gold);border-color:rgba(201,168,76,.25)">1</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><div class="card-title">Unified Inbox</div><div class="card-meta">Comms wired via Gmail + Slack APIs</div></div></div>
+          <div class="feed">
+            <div class="feed-item" style="border-left:2px solid var(--crimson);padding-left:7px"><div class="feed-dot" style="background:var(--crimson)"></div><div class="feed-body"><div class="feed-text"><strong>Priya Nair · Harbor</strong> — "Can we get on a call this week?"</div><div class="feed-time">Gmail · 47m ago · UNREAD</div></div></div>
+            <div class="feed-item" style="border-left:2px solid var(--sapphire);padding-left:7px"><div class="feed-dot" style="background:var(--sapphire)"></div><div class="feed-body"><div class="feed-text"><strong>#clients (Slack)</strong> — Marcus: "Loop you in on intake form"</div><div class="feed-time">Slack · 1h ago · UNREAD</div></div></div>
+            <div class="feed-item" style="border-left:2px solid var(--emerald);padding-left:7px"><div class="feed-dot" style="background:var(--emerald)"></div><div class="feed-body"><div class="feed-text"><strong>SMS</strong> — "Invoice is in review"</div><div class="feed-time">Twilio · 2h ago · UNREAD</div></div></div>
+            <div class="feed-item"><div class="feed-dot" style="background:var(--silver)"></div><div class="feed-body"><div class="feed-text"><strong>Dana Reyes · Strata</strong> — "Looking fwd to onboarding"</div><div class="feed-time">Gmail · 4h ago · Read</div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><div class="card-title">Volume — 7 Days</div></div></div>
+          <div class="spark-row" style="margin-bottom:12px">
+            <div class="spark-bar" style="height:55%;background:rgba(232,69,69,.3)"></div>
+            <div class="spark-bar" style="height:70%;background:rgba(232,69,69,.3)"></div>
+            <div class="spark-bar" style="height:45%;background:rgba(232,69,69,.3)"></div>
+            <div class="spark-bar" style="height:82%;background:rgba(232,69,69,.3)"></div>
+            <div class="spark-bar" style="height:65%;background:rgba(232,69,69,.3)"></div>
+            <div class="spark-bar" style="height:90%;background:rgba(58,142,246,.4)"></div>
+            <div class="spark-bar" style="height:100%;background:linear-gradient(to top,var(--gold-dim),var(--gold))"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+            <div style="text-align:center;padding:10px 6px;background:rgba(255,255,255,.03);border-radius:8px"><div style="font-family:var(--font-display);font-size:20px;color:var(--crimson)">84</div><div style="font-size:8.5px;color:var(--silver);font-family:var(--font-mono);margin-top:2px">EMAIL</div></div>
+            <div style="text-align:center;padding:10px 6px;background:rgba(255,255,255,.03);border-radius:8px"><div style="font-family:var(--font-display);font-size:20px;color:var(--sapphire)">147</div><div style="font-size:8.5px;color:var(--silver);font-family:var(--font-mono);margin-top:2px">SLACK</div></div>
+            <div style="text-align:center;padding:10px 6px;background:rgba(255,255,255,.03);border-radius:8px"><div style="font-family:var(--font-display);font-size:20px;color:var(--emerald)">31</div><div style="font-size:8.5px;color:var(--silver);font-family:var(--font-mono);margin-top:2px">SMS</div></div>
+            <div style="text-align:center;padding:10px 6px;background:rgba(255,255,255,.03);border-radius:8px"><div style="font-family:var(--font-display);font-size:20px;color:var(--gold)">6</div><div style="font-size:8.5px;color:var(--silver);font-family:var(--font-mono);margin-top:2px">SIGNAL</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PRODUCTS ══ -->
+    <div class="panel" id="panel-products">
+      <div class="sec-header">
+        <div><div class="sec-title">Product <em>Management</em></div><div class="sec-sub">Roadmap · Backlog · Sprints</div></div>
+        <div class="sec-actions">
+          <button class="btn btn-ghost" onclick="loadProducts()">↺</button>
+          <button class="btn btn-gold" onclick="openModal('product')">+ Feature</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="kpi-row" id="products-kpis">
+          <div class="kpi skeleton skel-kpi"></div><div class="kpi skeleton skel-kpi"></div>
+          <div class="kpi skeleton skel-kpi"></div><div class="kpi skeleton skel-kpi"></div>
+        </div>
+        <div class="kanban" id="kanban-board">
+          <div class="kan-col"><div class="kan-head"><div class="kan-title">Backlog</div><div class="kan-count" id="k-count-backlog">–</div></div><div id="k-backlog"><div class="skeleton skel-row"></div></div></div>
+          <div class="kan-col"><div class="kan-head"><div class="kan-title">In Progress</div><div class="kan-count" id="k-count-inprogress">–</div></div><div id="k-inprogress"><div class="skeleton skel-row"></div></div></div>
+          <div class="kan-col"><div class="kan-head"><div class="kan-title">Review</div><div class="kan-count" id="k-count-review">–</div></div><div id="k-review"><div class="skeleton skel-row"></div></div></div>
+          <div class="kan-col"><div class="kan-head"><div class="kan-title">Shipped ✓</div><div class="kan-count" id="k-count-shipped">–</div></div><div id="k-shipped"><div class="skeleton skel-row"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ MARKETPLACE ══ -->
+    <div class="panel" id="panel-marketplace">
+      <div class="sec-header">
+        <div><div class="sec-title">Marketplace <em>Command</em></div><div class="sec-sub">Listings · Revenue · Reviews</div></div>
+        <div class="sec-actions">
+          <button class="btn btn-ghost" onclick="loadMarketplace()">↺</button>
+          <button class="btn btn-gold" onclick="openModal('listing')">+ Listing</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="kpi-row" id="market-kpis">
+          <div class="kpi skeleton skel-kpi"></div><div class="kpi skeleton skel-kpi"></div>
+          <div class="kpi skeleton skel-kpi"></div><div class="kpi skeleton skel-kpi"></div>
+        </div>
+        <div class="market-grid" id="market-platforms">
+          <div class="market-card skeleton" style="height:160px"></div>
+          <div class="market-card skeleton" style="height:160px"></div>
+          <div class="market-card skeleton" style="height:160px"></div>
+          <div class="market-card skeleton" style="height:160px"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><div class="card-title">All Listings</div></div></div>
+          <div class="tbl-scroll"><div id="listings-table"><div class="skeleton skel-row"></div><div class="skeleton skel-row"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ INTELLIGENCE ══ -->
+    <div class="panel" id="panel-intel">
+      <div class="sec-header">
+        <div><div class="sec-title">Intelligence & <em>Insights</em></div><div class="sec-sub">AI Analysis · Market Signals · Alerts</div></div>
+        <div class="sec-actions">
+          <button class="btn btn-ghost" onclick="loadIntelligence()">↺</button>
+          <button class="btn btn-gold" onclick="openModal('insight')">+ Add Insight</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="kpi-row" id="intel-kpis">
+          <div class="kpi skeleton skel-kpi"></div><div class="kpi skeleton skel-kpi"></div>
+          <div class="kpi skeleton skel-kpi"></div><div class="kpi skeleton skel-kpi"></div>
+        </div>
+        <div class="insight-grid" id="insights-grid">
+          <div class="insight-card skeleton" style="height:120px"></div>
+          <div class="insight-card skeleton" style="height:120px"></div>
+          <div class="insight-card skeleton" style="height:120px"></div>
+          <div class="insight-card skeleton" style="height:120px"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- OVERLAY + BOTTOM TABS -->
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+<div class="bottom-tabs">
+  <div class="bottom-tabs-inner">
+    <div class="btab active" id="btab-overview" onclick="showPanel('overview')"><span class="btab-ico">◈</span><span class="btab-lbl">Home</span></div>
+    <div class="btab" id="btab-clients" onclick="showPanel('clients')"><span class="btab-ico">◻</span><span class="btab-lbl">Clients</span></div>
+    <div class="btab" id="btab-agents" onclick="showPanel('agents')"><span class="btab-ico">◫</span><span class="btab-lbl">Agents</span></div>
+    <div class="btab" id="btab-financials" onclick="showPanel('financials')"><span class="btab-ico">⬡</span><span class="btab-lbl">Finance</span></div>
+    <div class="btab" id="btab-intel" onclick="showPanel('intel')"><span class="btab-ico">◎</span><span class="btab-lbl">Intel</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     MAIN APPLICATION SCRIPT
+═══════════════════════════════════════════════════════ -->
+<script>
+
+// ────────────────────────────────────────
+// CLOCK
+// ────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  const te = document.getElementById('clk-time');
+  const de = document.getElementById('clk-date');
+  if (te) te.textContent = now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true});
+  if (de) de.textContent = now.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}).toUpperCase();
+  const od = document.getElementById('overview-date');
+  if (od) od.textContent = now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}) + ' · Q' + Math.ceil((now.getMonth()+1)/3) + ' ' + now.getFullYear();
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// ────────────────────────────────────────
+// TOAST
+// ────────────────────────────────────────
+function toast(msg, type = 'info') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  const icons = {success:'✓',error:'✕',info:'◈'};
+  t.innerHTML = `<span style="flex-shrink:0">${icons[type]||'◈'}</span><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(() => { t.style.animation = 'none'; t.style.opacity = '0'; t.style.transform = 'translateX(20px)'; t.style.transition = 'all .3s'; setTimeout(() => t.remove(), 300); }, 3500);
+}
+
+// ────────────────────────────────────────
+// NAV
+// ────────────────────────────────────────
+let sidebarOpen = false;
+function toggleSidebar() {
+  sidebarOpen = !sidebarOpen;
+  document.getElementById('sidebar').classList.toggle('open', sidebarOpen);
+  document.getElementById('overlay').classList.toggle('visible', sidebarOpen);
+  document.getElementById('hamburger').classList.toggle('open', sidebarOpen);
+  const dh = document.getElementById('drawer-header');
+  if (window.innerWidth <= 768) dh.style.display = sidebarOpen ? 'flex' : 'none';
+}
+window.addEventListener('resize', () => { if (window.innerWidth > 768 && sidebarOpen) { sidebarOpen = false; document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('visible'); document.getElementById('hamburger').classList.remove('open'); }});
+
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.btab').forEach(b => b.classList.remove('active'));
+  const panel = document.getElementById('panel-' + name);
+  if (panel) panel.classList.add('active');
+  const nav = document.getElementById('nav-' + name);
+  if (nav) nav.classList.add('active');
+  const btab = document.getElementById('btab-' + name);
+  if (btab) btab.classList.add('active');
+  document.getElementById('main').scrollTop = 0;
+  if (sidebarOpen && window.innerWidth <= 768) toggleSidebar();
+  // Lazy load panel data
+  const loaders = { clients: loadClients, sales: loadCampaigns, financials: loadFinancials, agents: loadAgents, products: loadProducts, marketplace: loadMarketplace, intel: loadIntelligence };
+  if (loaders[name]) loaders[name]();
+}
+
+// ────────────────────────────────────────
+// MODAL SYSTEM
+// ────────────────────────────────────────
+function openModal(type) {
+  document.querySelectorAll('.modal').forEach(m => m.classList.add('hidden'));
+  document.getElementById('modal-overlay').classList.remove('hidden');
+  document.getElementById('modal-' + type).classList.remove('hidden');
+}
+function closeModal() {
+  document.getElementById('modal-overlay').classList.add('hidden');
+  document.querySelectorAll('.modal').forEach(m => m.classList.add('hidden'));
+}
+document.getElementById('modal-overlay').addEventListener('click', e => { if (e.target.id === 'modal-overlay') closeModal(); });
+
+// ────────────────────────────────────────
+// HELPERS
+// ────────────────────────────────────────
+function fmt(n) { return n >= 1000 ? '$' + (n/1000).toFixed(0) + 'K' : '$' + n; }
+function fmtFull(n) { return '$' + Number(n||0).toLocaleString(); }
+function stageClass(s) { return {active:'active',proposal:'proposal',invoice:'invoice',closed:'closed',prospect:'prospect'}[s] || 'muted'; }
+function stageLabel(s) { return {active:'● Active',proposal:'◈ Proposal',invoice:'◇ Invoice',closed:'✓ Closed',prospect:'◎ Prospect'}[s] || s; }
+function clientColor(name) { const colors = ['linear-gradient(135deg,#1D9E75,#0F6E56)','linear-gradient(135deg,#378ADD,#185FA5)','linear-gradient(135deg,#C9A84C,#8A6F32)','linear-gradient(135deg,#993C1D,#D85A30)','linear-gradient(135deg,#534AB7,#3C3489)','linear-gradient(135deg,#3B6D11,#639922)','linear-gradient(135deg,#B8336A,#8B2251)']; const i = (name||'').charCodeAt(0) % colors.length; return colors[i]; }
+function initials(name) { return (name||'??').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+function kpiCard(label, value, delta, dir, accent) {
+  return `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div><div class="kpi-delta ${dir}">${delta}</div><div class="kpi-accent ${accent}"></div></div>`;
+}
+function emptyState(icon, text, sub) {
+  return `<div class="empty-state"><div class="empty-state-icon">${icon}</div><div class="empty-state-text">${text}</div><div class="empty-state-sub">${sub}</div></div>`;
+}
+
+// ────────────────────────────────────────
+// FALLBACK DEMO DATA (when no Supabase)
+// ────────────────────────────────────────
+const DEMO = {
+  clients: [
+    {id:1,company:'Strata Logistics',contact:'Dana Reyes',industry:'Logistics',mrr:6400,stage:'active',next_action:'Onboard call',source:'Referral'},
+    {id:2,company:'Pacific Dental',contact:'Dr. S. Huang',industry:'Healthcare',mrr:4200,stage:'active',next_action:'Monthly review',source:'Referral'},
+    {id:3,company:'Apex Realty',contact:'Tom Varga',industry:'Real Estate',mrr:8000,stage:'proposal',next_action:'Follow up!',source:'LinkedIn'},
+    {id:4,company:'Harbor Capital',contact:'Priya Nair',industry:'Finance',mrr:22000,stage:'proposal',next_action:'Send deck',source:'LinkedIn'},
+    {id:5,company:'Nexus OC Fitness',contact:'Marcus Webb',industry:'Wellness',mrr:3500,stage:'invoice',next_action:'Await payment',source:'Events'},
+    {id:6,company:'GreenCore Mfg',contact:'Lisa Ortega',industry:'Manufacturing',mrr:0,stage:'prospect',next_action:'Intro call',source:'Inbound'},
+  ],
+  agents: [
+    {id:1,name:'LeadBot Pro',type:'Inbound Qualification',status:'running',health:'A+',tasks_today:94,metric_a:68,metric_a_label:'Qualify %'},
+    {id:2,name:'ReportGen',type:'Weekly Reports',status:'running',health:'A+',tasks_today:14,metric_a:100,metric_a_label:'On sched %'},
+    {id:3,name:'ClientComms AI',type:'Outreach & Follow-ups',status:'running',health:'A',tasks_today:312,metric_a:41,metric_a_label:'Open rate %'},
+    {id:4,name:'ProposalCraft',type:'AI Proposal Generator',status:'idle',health:'A',tasks_today:6,metric_a:83,metric_a_label:'Win rate %'},
+    {id:5,name:'MarketPulse',type:'Competitive Intel',status:'running',health:'A+',tasks_today:24,metric_a:7,metric_a_label:'Alerts sent'},
+    {id:6,name:'ORBIT Sync',type:'IAM Bridge',status:'running',health:'A+',tasks_today:0,metric_a:0,metric_a_label:'Errors'},
+  ],
+  campaigns: [
+    {id:1,name:'OC SMB AI Adoption Q2',channel:'Email+LinkedIn',sent:240,open_rate:41,replies:28,meetings:9,status:'active'},
+    {id:2,name:'Finance Sector Outreach',channel:'Cold Email',sent:85,open_rate:33,replies:11,meetings:4,status:'active'},
+    {id:3,name:'Healthcare Automation Push',channel:'Referral+Slack',sent:42,open_rate:62,replies:18,meetings:7,status:'active'},
+    {id:4,name:'Real Estate AI Series',channel:'Newsletter',sent:600,open_rate:22,replies:14,meetings:2,status:'paused'},
+  ],
+  invoices: [
+    {id:1,client:'Nexus OC Fitness',amount:3500,due_date:'2026-04-10',status:'sent',description:'Monthly retainer'},
+    {id:2,client:'Harbor Capital',amount:6100,due_date:'2026-03-31',status:'overdue',description:'Advisory services'},
+  ],
+  products: [
+    {id:1,title:'Signal relay fallback',column:'backlog',priority:'high',tag:'COMMS'},
+    {id:2,title:'ORBIT audit PDF export',column:'backlog',priority:'med',tag:'ORBIT'},
+    {id:3,title:'Client health score v2',column:'backlog',priority:'high',tag:'CRM'},
+    {id:4,title:'Nexus — client view panel',column:'inprogress',priority:'high',tag:'NEXUS'},
+    {id:5,title:'LeadBot multi-channel routing',column:'inprogress',priority:'high',tag:'AGENTS'},
+    {id:6,title:'ORBIT v2 contractor UI',column:'inprogress',priority:'med',tag:'ORBIT'},
+    {id:7,title:'ProposalCraft template v3',column:'review',priority:'high',tag:'SALES'},
+    {id:8,title:'Client payment flow',column:'review',priority:'med',tag:'CLIENT'},
+    {id:9,title:'Gmail bidirectional sync',column:'shipped',priority:'low',tag:'COMMS'},
+    {id:10,title:'Cron monitoring dashboard',column:'shipped',priority:'low',tag:'AGENTS'},
+  ],
+  listings: [
+    {id:1,title:'AI Business Automation Consulting',platform:'Upwork',revenue:2100,rating:4.9,orders:8},
+    {id:2,title:'Claude + GPT Agent Setup',platform:'Fiverr',revenue:1480,rating:5.0,orders:6},
+    {id:3,title:'Enterprise AI Strategy Session',platform:'LinkedIn',revenue:1900,rating:null,orders:3},
+    {id:4,title:'IAM + Access Control Audit',platform:'Clutch',revenue:920,rating:4.8,orders:2},
+  ],
+  intelligence: [
+    {id:1,title:'Harbor Capital invoice 3 days overdue',detail:'$6,100 outstanding. Last contact Apr 1 — no reply. Recommend an immediate call.',type:'red',created_at:new Date().toISOString()},
+    {id:2,title:'Healthcare AI adoption accelerating in OC',detail:'Pacific Dental outperforming. Referral play into 2 adjacent practices could yield $8–12K MRR.',type:'green',created_at:new Date(Date.now()-3600000).toISOString()},
+    {id:3,title:'83% proposal win rate — above 62% industry avg',detail:'ProposalCraft v3 is the driver. Consider productizing as a standalone Fiverr or Upwork listing.',type:'gold',created_at:new Date(Date.now()-10800000).toISOString()},
+    {id:4,title:'3 OC logistics companies posted AI automation RFPs',detail:'Strata referral could unlock warm intros. Pipeline upside: $25–40K.',type:'blue',created_at:new Date(Date.now()-14400000).toISOString()},
+    {id:5,title:'Nexus OC Fitness showing churn signals',detail:'Invoice 5d, no payment. Engagement dropped 88→60. Schedule a check-in call this week.',type:'amber',created_at:new Date(Date.now()-21600000).toISOString()},
+    {id:6,title:'Referral converts at 44% with zero CAC',detail:'A formal incentive program could 2–3x Q3 pipeline. Highest-leverage action available now.',type:'violet',created_at:new Date(Date.now()-28800000).toISOString()},
+  ],
+  financials: {
+    revenue: 24800, net_profit: 18200, ar_open: 9600, expenses: 6600,
+    income_lines: [{label:'Retainer Revenue',amount:18100},{label:'Project / One-Time',amount:6700}],
+    expense_lines: [{label:'SaaS Subscriptions',amount:1840},{label:'Contractors / Labor',amount:3200},{label:'Operations & Admin',amount:1560}],
+  }
+};
+
+// ────────────────────────────────────────
+// LOAD ALL DATA
+// ────────────────────────────────────────
+async function loadAllData() {
+  await Promise.all([
+    loadOverview(), loadClients(), loadCampaigns(),
+    loadFinancials(), loadAgents(), loadProducts(),
+    loadMarketplace(), loadIntelligence()
+  ]);
+}
+
+function loadFallbackData() {
+  renderOverview(DEMO.clients, DEMO.financials, DEMO.agents);
+  renderClients(DEMO.clients);
+  renderCampaigns(DEMO.campaigns);
+  renderFinancials(DEMO.financials, DEMO.invoices);
+  renderAgents(DEMO.agents);
+  renderProducts(DEMO.products);
+  renderMarketplace(DEMO.listings);
+  renderIntelligence(DEMO.intelligence);
+}
+
+// ── OVERVIEW ──
+async function loadOverview() {
+  let clients = DEMO.clients, financials = DEMO.financials, agents = DEMO.agents;
+  if (DB_READY) {
+    const [cr, fr, ar] = await Promise.all([
+      db.from('clients').select('*'),
+      db.from('financials').select('*').order('created_at',{ascending:false}).limit(1),
+      db.from('agents').select('*')
+    ]);
+    if (!cr.error && cr.data.length) clients = cr.data;
+    if (!fr.error && fr.data.length) financials = fr.data[0];
+    if (!ar.error && ar.data.length) agents = ar.data;
+  }
+  renderOverview(clients, financials, agents);
+}
+
+function renderOverview(clients, fin, agents) {
+  const active = clients.filter(c => c.stage === 'active');
+  const proposals = clients.filter(c => c.stage === 'proposal');
+  const mrr = active.reduce((s,c) => s + (Number(c.mrr)||0), 0);
+  const pipeline = proposals.reduce((s,c) => s + (Number(c.mrr)||0), 0);
+  const agentsRunning = agents.filter(a => a.status === 'running').length;
+
+  // Topbar pips
+  document.getElementById('pip-agents').textContent = agentsRunning + ' Agents Live';
+  document.getElementById('pip-proposals').textContent = proposals.length + ' Proposals';
+  document.getElementById('pip-clients').textContent = active.length + ' Active';
+
+  // Chip counts
+  const cc = document.getElementById('chip-clients');
+  const ca = document.getElementById('chip-agents');
+  if (cc) cc.textContent = clients.length;
+  if (ca) ca.textContent = agentsRunning;
+
+  // KPIs
+  document.getElementById('overview-kpis').innerHTML =
+    kpiCard('Monthly Recurring Revenue','<span class="kpi-unit">$</span>'+Number(mrr).toLocaleString(),'↑ live data','up','gold') +
+    kpiCard('Active Clients', active.length, '↑ ' + proposals.length + ' proposals','up','green') +
+    kpiCard('Open Pipeline','<span class="kpi-unit">$</span>'+Number(pipeline).toLocaleString(),'→ ' + proposals.length + ' open','flat','blue') +
+    kpiCard('Agents Running', agentsRunning,'↑ live from DB','up','amber');
+
+  // Revenue totals
+  document.getElementById('tot-mrr').textContent = fmtFull(mrr);
+  document.getElementById('tot-pipeline').textContent = fmtFull(pipeline);
+  document.getElementById('tot-active').textContent = active.length;
+
+  // Rev chart (static visualization with real MRR as last bar)
+  const months = ['OCT','NOV','DEC','JAN','FEB','MAR','APR'];
+  const heights = [50,58,53,68,76,83,100];
+  document.getElementById('rev-chart').innerHTML = months.map((m,i) => `
+    <div class="rev-col">
+      <div class="rev-bar" style="height:${heights[i]}%;background:${i===6?'linear-gradient(to top,#8A6F32,#C9A84C)':'rgba(201,168,76,'+(0.22+i*0.04)+')'}"></div>
+      <div class="rev-lbl">${m}</div>
+    </div>`).join('');
+
+  // Activity feed
+  const feed = document.getElementById('activity-feed');
+  const feedItems = [
+    {dot:'var(--emerald)',text:`<strong>${active[0]?.company||'New client'}</strong> is active — ${fmtFull(active[0]?.mrr||0)}/mo`,time:'Live data'},
+    {dot:'var(--gold)',text:`<strong>${proposals[0]?.company||'Prospect'}</strong> has open proposal`,time:'Live pipeline'},
+    {dot:'var(--sapphire)',text:`<strong>${agentsRunning} agents</strong> running across all workflows`,time:'Live — agent monitor'},
+    {dot:'var(--amber-soft)',text:`<strong>${clients.length} total contacts</strong> in your CRM`,time:'Supabase · clients table'},
+  ];
+  feed.innerHTML = feedItems.map(f => `
+    <div class="feed-item">
+      <div class="feed-dot" style="background:${f.dot}"></div>
+      <div class="feed-body"><div class="feed-text">${f.text}</div><div class="feed-time">${f.time}</div></div>
+    </div>`).join('');
+
+  // Pipeline table
+  const top5 = clients.slice(0,5);
+  document.getElementById('pipeline-table').innerHTML = top5.length ? `
+    <table class="tbl" style="min-width:520px">
+      <thead><tr><th>Company</th><th>Value</th><th>Stage</th><th class="hide-mobile">Next Action</th></tr></thead>
+      <tbody>${top5.map(c => `
+        <tr>
+          <td><div style="display:flex;align-items:center;gap:8px">
+            <div class="cli-dot" style="background:${clientColor(c.company)}">${initials(c.company)}</div>
+            <strong style="color:var(--snow)">${c.company}</strong>
+          </div></td>
+          <td style="font-family:var(--font-mono);color:var(--gold)">${c.mrr ? fmtFull(c.mrr)+(c.stage==='active'?'/mo':'') : '—'}</td>
+          <td><span class="badge ${stageClass(c.stage)}">${stageLabel(c.stage)}</span></td>
+          <td style="color:var(--silver)" class="hide-mobile">${c.next_action||'—'}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>` : emptyState('◻','No clients yet','Add your first client to get started');
+}
+
+// ── CLIENTS ──
+let allClients = [];
+async function loadClients() {
+  allClients = DB_READY ? (await db.from('clients').select('*').order('created_at',{ascending:false})).data || DEMO.clients : DEMO.clients;
+  renderClients(allClients);
+}
+function filterClients(stage, el) {
+  document.querySelectorAll('#panel-clients .tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const filtered = stage === 'all' ? allClients : allClients.filter(c => c.stage === stage);
+  renderClientsTable(filtered);
+}
+function renderClients(clients) {
+  const active = clients.filter(c=>c.stage==='active'), proposals = clients.filter(c=>c.stage==='proposal');
+  const mrr = active.reduce((s,c)=>s+(Number(c.mrr)||0),0);
+  const avgDeal = clients.length ? Math.round(clients.reduce((s,c)=>s+(Number(c.mrr)||0),0)/clients.length) : 0;
+  document.getElementById('clients-kpis').innerHTML =
+    kpiCard('Active Clients',active.length,'↑ live data','up','green') +
+    kpiCard('Total Contacts',clients.length,'→ all stages','flat','gold') +
+    kpiCard('Avg Deal Size','<span class="kpi-unit">$</span>'+Number(avgDeal).toLocaleString(),'→ blended','flat','blue') +
+    kpiCard('Open Proposals',proposals.length,'→ follow up','flat','amber');
+  document.getElementById('chip-clients').textContent = clients.length;
+  renderClientsTable(clients);
+  // Stages
+  const stages = [{name:'Prospect',key:'prospect',color:'var(--silver)'},{name:'Proposal',key:'proposal',color:'var(--sapphire)'},{name:'Invoice',key:'invoice',color:'var(--amber-soft)'},{name:'Active MRR',key:'active',color:'var(--gold)'}];
+  const totalV = clients.reduce((s,c)=>s+(Number(c.mrr)||0),0)||1;
+  document.getElementById('pipeline-stages').innerHTML = stages.map(s => {
+    const sv = clients.filter(c=>c.stage===s.key).reduce((a,c)=>a+(Number(c.mrr)||0),0);
+    const pct = Math.round(sv/totalV*100);
+    return `<div class="prog-item"><div class="prog-row"><span class="prog-name">${s.name}</span><span class="prog-val">${fmtFull(sv)}</span></div><div class="prog-track"><div class="prog-fill" style="width:${pct||5}%;background:${s.color}"></div></div></div>`;
+  }).join('');
+  // Sources
+  const srcMap = {};
+  clients.forEach(c => { const s = c.source||'Other'; srcMap[s] = (srcMap[s]||0)+1; });
+  const srcTotal = clients.length||1;
+  document.getElementById('source-mix').innerHTML = Object.entries(srcMap).slice(0,5).map(([k,v])=>{
+    const pct = Math.round(v/srcTotal*100);
+    return `<div class="prog-item"><div class="prog-row"><span class="prog-name">${k}</span><span class="prog-val">${pct}%</span></div><div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:var(--gold)"></div></div></div>`;
+  }).join('') || emptyState('◻','No source data','Add client source when creating contacts');
+}
+function renderClientsTable(clients) {
+  document.getElementById('clients-table').innerHTML = clients.length ? `
+    <table class="tbl" style="min-width:520px">
+      <thead><tr><th>Company</th><th>MRR</th><th>Stage</th><th class="hide-mobile">Next Step</th><th class="hide-mobile">Action</th></tr></thead>
+      <tbody>${clients.map(c=>`
+        <tr>
+          <td><div style="display:flex;align-items:center;gap:8px">
+            <div class="cli-dot" style="background:${clientColor(c.company)}">${initials(c.company)}</div>
+            <div><strong style="color:var(--snow)">${c.company}</strong><div style="font-size:10px;color:var(--silver)">${c.contact||''}</div></div>
+          </div></td>
+          <td style="font-family:var(--font-mono);color:var(--gold)">${c.mrr ? fmtFull(c.mrr) : '—'}</td>
+          <td><span class="badge ${stageClass(c.stage)}">${stageLabel(c.stage)}</span></td>
+          <td style="color:var(--silver)" class="hide-mobile">${c.next_action||'—'}</td>
+          <td class="hide-mobile"><button class="btn btn-danger btn-sm" onclick="deleteRecord('clients',${c.id})">✕</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>` : emptyState('◻','No clients match this filter','Try a different tab or add a new contact');
+}
+
+// ── SAVE CLIENT ──
+async function saveClient() {
+  const data = {company:document.getElementById('f-company').value,contact:document.getElementById('f-contact').value,industry:document.getElementById('f-industry').value,mrr:Number(document.getElementById('f-mrr').value)||0,stage:document.getElementById('f-stage').value,next_action:document.getElementById('f-next').value,notes:document.getElementById('f-notes').value,source:'Manual entry'};
+  if (!data.company) { toast('Company name is required','error'); return; }
+  if (DB_READY) {
+    const { error } = await db.from('clients').insert([data]);
+    if (error) { toast('Error: '+error.message,'error'); return; }
+  } else { DEMO.clients.unshift({...data,id:Date.now()}); }
+  toast(data.company + ' added successfully','success');
+  closeModal(); loadClients(); loadOverview();
+}
+
+// ── CAMPAIGNS ──
+async function loadCampaigns() {
+  const campaigns = DB_READY ? (await db.from('campaigns').select('*').order('created_at',{ascending:false})).data || DEMO.campaigns : DEMO.campaigns;
+  renderCampaigns(campaigns);
+}
+function renderCampaigns(campaigns) {
+  const active = campaigns.filter(c=>c.status==='active');
+  document.getElementById('sales-kpis').innerHTML =
+    kpiCard('Active Campaigns',active.length,'↑ live data','up','blue') +
+    kpiCard('Total Campaigns',campaigns.length,'→ all statuses','flat','gold') +
+    kpiCard('Avg Open Rate',campaigns.length?Math.round(campaigns.reduce((s,c)=>s+(c.open_rate||0),0)/campaigns.length)+'%':'—%','→ across campaigns','flat','green') +
+    kpiCard('Total Meetings',campaigns.reduce((s,c)=>s+(c.meetings||0),0),'→ booked','flat','amber');
+  document.getElementById('chip-campaigns').textContent = campaigns.length;
+  document.getElementById('campaigns-table').innerHTML = campaigns.length ? `
+    <table class="tbl" style="min-width:460px">
+      <thead><tr><th>Campaign</th><th>Channel</th><th>Opens</th><th>Meetings</th><th>Status</th><th class="hide-mobile">Action</th></tr></thead>
+      <tbody>${campaigns.map(c=>`
+        <tr>
+          <td style="color:var(--snow);font-weight:500">${c.name}</td>
+          <td style="color:var(--silver)">${c.channel||'—'}</td>
+          <td style="font-family:var(--font-mono);color:var(--emerald)">${c.open_rate||0}%</td>
+          <td style="font-family:var(--font-mono);color:var(--gold)">${c.meetings||0}</td>
+          <td><span class="badge ${c.status==='active'?'active':c.status==='paused'?'prospect':'proposal'}">${c.status==='active'?'● Live':'◇ '+c.status}</span></td>
+          <td class="hide-mobile"><button class="btn btn-danger btn-sm" onclick="deleteRecord('campaigns',${c.id})">✕</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>` : emptyState('◇','No campaigns yet','Launch your first campaign to start tracking outreach');
+  // Proposals from clients
+  const proposals = (allClients.length ? allClients : DEMO.clients).filter(c=>c.stage==='proposal');
+  document.getElementById('proposals-list').innerHTML = proposals.length ? proposals.map(c=>`
+    <div style="background:var(--graphite);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:12px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--snow);font-weight:500">${c.company}</span><span style="font-family:var(--font-mono);color:var(--gold)">${fmtFull(c.mrr)}</span></div>
+      <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:3px;background:rgba(255,255,255,.06);border-radius:2px"><div style="width:60%;height:100%;background:var(--gold);border-radius:2px"></div></div><span style="font-family:var(--font-mono);font-size:10px;color:var(--gold)">60%</span></div>
+    </div>`).join('') : emptyState('◇','No open proposals','Add clients with proposal stage to track them here');
+  // Funnel (static)
+  document.getElementById('sales-funnel').innerHTML = `
+    <div class="funnel-step"><span style="color:var(--silver)">Outreach Sent</span><span class="funnel-val">${campaigns.reduce((s,c)=>s+(c.sent||0),0)}</span></div>
+    <div class="funnel-arrow">↓ open rate</div>
+    <div class="funnel-step"><span style="color:var(--silver)">Meetings Booked</span><span class="funnel-val">${campaigns.reduce((s,c)=>s+(c.meetings||0),0)}</span></div>
+    <div class="funnel-arrow">↓ qualify</div>
+    <div class="funnel-step"><span style="color:var(--gold);font-weight:600">Closed Won</span><span class="funnel-val" style="color:var(--gold)">${(allClients.length?allClients:DEMO.clients).filter(c=>c.stage==='active').length} clients</span></div>`;
+}
+async function saveCampaign() {
+  const data = {name:document.getElementById('fc-name').value,channel:document.getElementById('fc-channel').value,status:document.getElementById('fc-status').value,audience:document.getElementById('fc-audience').value,sent:0,open_rate:0,replies:0,meetings:0};
+  if (!data.name) { toast('Campaign name required','error'); return; }
+  if (DB_READY) { const {error} = await db.from('campaigns').insert([data]); if (error) { toast('Error: '+error.message,'error'); return; } }
+  else { DEMO.campaigns.unshift({...data,id:Date.now()}); }
+  toast(data.name + ' launched','success'); closeModal(); loadCampaigns();
+}
+
+// ── FINANCIALS ──
+async function loadFinancials() {
+  let fin = DEMO.financials, invoices = DEMO.invoices;
+  if (DB_READY) {
+    const [fr, ir] = await Promise.all([db.from('financials').select('*').order('created_at',{ascending:false}).limit(1), db.from('invoices').select('*').order('created_at',{ascending:false})]);
+    if (!fr.error && fr.data.length) fin = fr.data[0];
+    if (!ir.error) invoices = ir.data || DEMO.invoices;
+  }
+  renderFinancials(fin, invoices);
+}
+function renderFinancials(fin, invoices) {
+  const openAR = invoices.filter(i=>i.status!=='paid').reduce((s,i)=>s+(Number(i.amount)||0),0);
+  const overdue = invoices.filter(i=>i.status==='overdue');
+  document.getElementById('pip-overdue').textContent = overdue.length + ' Overdue';
+  document.getElementById('fin-kpis').innerHTML =
+    kpiCard('Revenue',fmtFull(fin.revenue||0),'↑ this period','up','gold') +
+    kpiCard('Net Profit',fmtFull(fin.net_profit||0),Math.round(((fin.net_profit||0)/(fin.revenue||1))*100)+'% margin','up','green') +
+    kpiCard('AR Outstanding',fmtFull(openAR),'→ ' + invoices.filter(i=>i.status!=='paid').length + ' invoices','flat','blue') +
+    kpiCard('Expenses',fmtFull(fin.expenses||0),'→ this period','flat','amber');
+  // P&L lines
+  const incomeLines = fin.income_lines || [];
+  const expenseLines = fin.expense_lines || [];
+  const netProfit = fin.net_profit || 0;
+  document.getElementById('pl-lines').innerHTML =
+    incomeLines.map(l=>`<div class="fin-line income"><span class="fin-lbl">${l.label}</span><span class="fin-val pos">+ ${fmtFull(l.amount)}</span></div>`).join('') +
+    '<div style="height:6px"></div>' +
+    expenseLines.map(l=>`<div class="fin-line expense"><span class="fin-lbl">${l.label}</span><span class="fin-val neg">− ${fmtFull(l.amount)}</span></div>`).join('') +
+    '<div style="height:6px"></div>' +
+    `<div class="fin-line total"><span class="fin-lbl" style="font-weight:600;color:var(--snow)">Net Profit</span><span class="fin-val tot">+ ${fmtFull(netProfit)}</span></div>`;
+  // Invoices
+  document.getElementById('invoices-list').innerHTML = invoices.length ? invoices.map(i=>`
+    <div class="inv-card" style="${i.status==='overdue'?'border-color:rgba(232,69,69,.2)':''}">
+      <div style="display:flex;justify-content:space-between;margin-bottom:7px"><span style="color:var(--snow);font-weight:500">${i.client}</span><span style="font-family:var(--font-mono);color:var(--gold)">${fmtFull(i.amount)}</span></div>
+      <div style="display:flex;justify-content:space-between">
+        <span class="badge ${i.status==='overdue'?'danger':i.status==='paid'?'active':'invoice'}">${i.status==='overdue'?'⚠ Overdue':i.status==='paid'?'✓ Paid':'◇ '+(i.status||'Sent')}</span>
+        <span style="font-family:var(--font-mono);font-size:10px;color:${i.status==='overdue'?'var(--crimson)':'var(--silver)'}">${i.due_date||''}</span>
+      </div>
+    </div>`).join('') : emptyState('◇','No invoices','Create your first invoice to track receivables');
+  // Forecast
+  const base = (fin.revenue||0) * 4;
+  document.getElementById('fc-conservative').textContent = fmt((base * 0.85));
+  document.getElementById('fc-base').textContent = fmt(base);
+  document.getElementById('fc-upside').textContent = fmt((base * 1.35));
+}
+async function saveInvoice() {
+  const data = {client:document.getElementById('fi-client').value,amount:Number(document.getElementById('fi-amount').value)||0,due_date:document.getElementById('fi-due').value,status:document.getElementById('fi-status').value,description:document.getElementById('fi-desc').value};
+  if (!data.client || !data.amount) { toast('Client and amount required','error'); return; }
+  if (DB_READY) { const {error} = await db.from('invoices').insert([data]); if (error) { toast('Error: '+error.message,'error'); return; } }
+  else { DEMO.invoices.unshift({...data,id:Date.now()}); }
+  toast('Invoice created for '+data.client,'success'); closeModal(); loadFinancials();
+}
+
+// ── AGENTS ──
+async function loadAgents() {
+  const agents = DB_READY ? (await db.from('agents').select('*').order('created_at',{ascending:false})).data || DEMO.agents : DEMO.agents;
+  renderAgents(agents);
+}
+const agentIcons = {running:'🤖',idle:'⏸',paused:'⏹'};
+const agentBg = ['rgba(29,184,122,.12)','rgba(58,142,246,.12)','rgba(201,168,76,.12)','rgba(240,168,50,.12)','rgba(155,126,248,.12)','rgba(232,69,69,.1)'];
+function renderAgents(agents) {
+  const running = agents.filter(a=>a.status==='running');
+  document.getElementById('agents-kpis').innerHTML =
+    kpiCard('Active Agents',running.length,'↑ live status','up','green') +
+    kpiCard('Total Agents',agents.length,'→ all deployed','flat','blue') +
+    kpiCard('Tasks Today',agents.reduce((s,a)=>s+(Number(a.tasks_today)||0),0),'↑ live data','up','gold') +
+    kpiCard('Avg Health',agents.length?agents.filter(a=>a.health==='A+'||a.health==='A').length + '/' + agents.length + ' healthy':'—','→ health scores','flat','violet');
+  document.getElementById('chip-agents').textContent = running.length;
+  document.getElementById('pip-agents').textContent = running.length + ' Agents Live';
+  document.getElementById('agents-grid').innerHTML = agents.length ? agents.map((a,i)=>`
+    <div class="agent-card">
+      <div class="agent-head">
+        <div class="agent-ico" style="background:${agentBg[i%agentBg.length]}">${a.status==='running'?'🤖':a.status==='idle'?'⏸':'⏹'}</div>
+        <div class="agent-status"><span class="pip-dot ${a.status==='running'?'green':a.status==='idle'?'gold':'red'}"></span><span style="color:${a.status==='running'?'var(--emerald)':a.status==='idle'?'var(--amber-soft)':'var(--crimson)'};font-family:var(--font-mono);font-size:9px">${(a.status||'unknown').toUpperCase()}</span></div>
+      </div>
+      <div class="agent-name">${a.name}</div>
+      <div class="agent-type">${a.type||'General Agent'}</div>
+      <div class="agent-stats">
+        <div class="agent-stat"><div class="agent-sv" style="color:var(--emerald)">${a.tasks_today||0}</div><div class="agent-sl">Tasks today</div></div>
+        <div class="agent-stat"><div class="agent-sv">${a.metric_a||'—'}${typeof a.metric_a==='number'?'':''}</div><div class="agent-sl">${a.metric_a_label||'Metric'}</div></div>
+        <div class="agent-stat"><div class="agent-sv" style="color:var(--gold)">${a.health||'—'}</div><div class="agent-sl">Health</div></div>
+      </div>
+    </div>`) .join('') : emptyState('◫','No agents deployed','Deploy your first AI agent to start tracking');
+  // Crons table (static + DB)
+  document.getElementById('crons-table').innerHTML = `
+    <table class="tbl" style="min-width:320px">
+      <thead><tr><th>Job</th><th>Schedule</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td style="font-family:var(--font-mono);font-size:10px;color:var(--snow)">weekly-report-gen</td><td style="font-family:var(--font-mono);font-size:10px;color:var(--silver)">MON 07:00</td><td><span class="badge active">● OK</span></td></tr>
+        <tr><td style="font-family:var(--font-mono);font-size:10px;color:var(--snow)">orbit-sync-bridge</td><td style="font-family:var(--font-mono);font-size:10px;color:var(--silver)">*/4 * * *</td><td><span class="badge active">● OK</span></td></tr>
+        <tr><td style="font-family:var(--font-mono);font-size:10px;color:var(--snow)">market-intel-scrape</td><td style="font-family:var(--font-mono);font-size:10px;color:var(--silver)">*/1 * * *</td><td><span class="badge active">● OK</span></td></tr>
+        <tr><td style="font-family:var(--font-mono);font-size:10px;color:var(--snow)">lead-score-refresh</td><td style="font-family:var(--font-mono);font-size:10px;color:var(--silver)">*/30 * * *</td><td><span class="badge idle">● SLOW</span></td></tr>
+      </tbody>
+    </table>`;
+  // Integrations
+  document.getElementById('integrations-feed').innerHTML = `
+    <div class="feed">
+      <div class="feed-item"><div class="feed-dot" style="background:var(--emerald)"></div><div class="feed-body"><div class="feed-text"><strong>Gmail</strong> — sync active</div><div class="feed-time">8m ago</div></div></div>
+      <div class="feed-item"><div class="feed-dot" style="background:var(--emerald)"></div><div class="feed-body"><div class="feed-text"><strong>Slack</strong> — workspace connected</div><div class="feed-time">Active</div></div></div>
+      <div class="feed-item"><div class="feed-dot" style="background:var(--emerald)"></div><div class="feed-body"><div class="feed-text"><strong>Stripe</strong> — billing live</div><div class="feed-time">9 subscriptions</div></div></div>
+      <div class="feed-item"><div class="feed-dot" style="background:var(--amber-soft)"></div><div class="feed-body"><div class="feed-text"><strong>Signal</strong> — relay mode</div><div class="feed-time">Polling 5m</div></div></div>
+    </div>`;
+}
+async function saveAgent() {
+  const data = {name:document.getElementById('fa-name').value,type:document.getElementById('fa-type').value,status:document.getElementById('fa-status').value,health:document.getElementById('fa-health').value||'A',description:document.getElementById('fa-desc').value,tasks_today:0};
+  if (!data.name) { toast('Agent name required','error'); return; }
+  if (DB_READY) { const {error} = await db.from('agents').insert([data]); if (error) { toast('Error: '+error.message,'error'); return; } }
+  else { DEMO.agents.unshift({...data,id:Date.now()}); }
+  toast(data.name + ' deployed','success'); closeModal(); loadAgents();
+}
+
+// ── PRODUCTS ──
+async function loadProducts() {
+  const products = DB_READY ? (await db.from('products').select('*').order('created_at',{ascending:false})).data || DEMO.products : DEMO.products;
+  renderProducts(products);
+}
+function renderProducts(products) {
+  const cols = ['backlog','inprogress','review','shipped'];
+  const counts = {};
+  cols.forEach(c => { counts[c] = products.filter(p=>p.column===c).length; document.getElementById('k-count-'+c).textContent = counts[c]; });
+  document.getElementById('products-kpis').innerHTML =
+    kpiCard('Backlog',counts.backlog,'→ pending priority','flat','blue') +
+    kpiCard('In Progress',counts.inprogress,'↑ active dev','up','gold') +
+    kpiCard('In Review',counts.review,'→ awaiting QA','flat','amber') +
+    kpiCard('Shipped',counts.shipped,'↑ all time','up','green');
+  cols.forEach(col => {
+    const items = products.filter(p=>p.board_column===col);
+    document.getElementById('k-'+col).innerHTML = items.length ? items.map(p=>`
+      <div class="kan-card" style="${col==='shipped'?'opacity:.75':''}">
+        <div class="kan-card-title">${p.title}</div>
+        <div class="kan-card-foot">
+          <span class="priority"><span class="p-dot p-${p.priority||'med'}"></span>${p.priority||'med'}</span>
+          <span class="tag-chip">${p.tag||''}</span>
+        </div>
+      </div>`).join('') : `<div style="text-align:center;padding:20px 10px;color:var(--fog);font-size:11px">Empty</div>`;
+  });
+}
+async function saveProduct() {
+  const data = {title:document.getElementById('fp-title').value,column:document.getElementById('fp-col').value,priority:document.getElementById('fp-priority').value,tag:document.getElementById('fp-tag').value.toUpperCase()};
+  if (!data.title) { toast('Feature title required','error'); return; }
+  if (DB_READY) { const {error} = await db.from('products').insert([data]); if (error) { toast('Error: '+error.message,'error'); return; } }
+  else { DEMO.products.unshift({...data,id:Date.now()}); }
+  toast(data.title + ' added to ' + data.column,'success'); closeModal(); loadProducts();
+}
+
+// ── MARKETPLACE ──
+async function loadMarketplace() {
+  const listings = DB_READY ? (await db.from('listings').select('*').order('revenue',{ascending:false})).data || DEMO.listings : DEMO.listings;
+  renderMarketplace(listings);
+}
+const platformEmoji = {Upwork:'🏆',Fiverr:'⚡',LinkedIn:'💼',Clutch:'🎯',Other:'🌐'};
+const platformBg = {Upwork:'rgba(29,184,122,.1)',Fiverr:'rgba(58,142,246,.1)',LinkedIn:'rgba(201,168,76,.1)',Clutch:'rgba(155,126,248,.1)',Other:'rgba(138,138,158,.1)'};
+function renderMarketplace(listings) {
+  const totalRev = listings.reduce((s,l)=>s+(Number(l.revenue)||0),0);
+  const platforms = [...new Set(listings.map(l=>l.platform))];
+  const avgRating = listings.filter(l=>l.rating).reduce((s,l,_,a)=>s+(Number(l.rating)||0)/a.length,0);
+  document.getElementById('market-kpis').innerHTML =
+    kpiCard('Platforms',platforms.length,'→ active channels','flat','gold') +
+    kpiCard('Total Revenue',fmtFull(totalRev),'↑ this period','up','green') +
+    kpiCard('Active Listings',listings.length,'↑ live','up','blue') +
+    kpiCard('Avg Rating',(avgRating||0).toFixed(1)+'<span class="kpi-unit">★</span>','→ all platforms','flat','amber');
+  // Platform summary cards
+  const platformMap = {};
+  listings.forEach(l => { if (!platformMap[l.platform]) platformMap[l.platform] = {revenue:0,count:0,ratings:[]}; platformMap[l.platform].revenue += Number(l.revenue)||0; platformMap[l.platform].count++; if (l.rating) platformMap[l.platform].ratings.push(Number(l.rating)); });
+  document.getElementById('market-platforms').innerHTML = Object.entries(platformMap).map(([p,v])=>`
+    <div class="market-card">
+      <div class="market-logo" style="background:${platformBg[p]||platformBg.Other}">${platformEmoji[p]||'🌐'}</div>
+      <div class="market-name">${p}</div>
+      <div class="market-type">${v.count} listing${v.count!==1?'s':''}</div>
+      <div class="market-rev">${fmtFull(v.revenue)}</div>
+      <div class="market-rl">This period</div>
+      <div class="market-stars">${v.ratings.length ? '★'.repeat(5) + ' ' + (v.ratings.reduce((a,b)=>a+b,0)/v.ratings.length).toFixed(1) : 'No reviews yet'}</div>
+    </div>`).join('') || '<div style="color:var(--silver);padding:20px;text-align:center">No listings yet</div>';
+  document.getElementById('listings-table').innerHTML = listings.length ? `
+    <table class="tbl" style="min-width:400px">
+      <thead><tr><th>Listing</th><th>Platform</th><th>Revenue</th><th>Rating</th><th class="hide-mobile">Action</th></tr></thead>
+      <tbody>${listings.map(l=>`
+        <tr>
+          <td style="color:var(--snow);font-weight:500">${l.title}</td>
+          <td style="color:var(--silver)">${l.platform}</td>
+          <td style="font-family:var(--font-mono);color:var(--gold)">${fmtFull(l.revenue)}</td>
+          <td style="color:var(--gold)">${l.rating ? l.rating + ' ★' : '—'}</td>
+          <td class="hide-mobile"><button class="btn btn-danger btn-sm" onclick="deleteRecord('listings',${l.id})">✕</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>` : emptyState('◈','No listings yet','Add your first marketplace listing to start tracking revenue');
+}
+async function saveListing() {
+  const data = {title:document.getElementById('fl-title').value,platform:document.getElementById('fl-platform').value,revenue:Number(document.getElementById('fl-revenue').value)||0,rating:Number(document.getElementById('fl-rating').value)||null};
+  if (!data.title) { toast('Listing title required','error'); return; }
+  if (DB_READY) { const {error} = await db.from('listings').insert([data]); if (error) { toast('Error: '+error.message,'error'); return; } }
+  else { DEMO.listings.unshift({...data,id:Date.now()}); }
+  toast(data.title + ' added to ' + data.platform,'success'); closeModal(); loadMarketplace();
+}
+
+// ── INTELLIGENCE ──
+async function loadIntelligence() {
+  const insights = DB_READY ? (await db.from('intelligence').select('*').order('created_at',{ascending:false})).data || DEMO.intelligence : DEMO.intelligence;
+  renderIntelligence(insights);
+}
+const insightMeta = {red:{tag:'⚠ Action Required',color:'var(--crimson)'},green:{tag:'✓ Opportunity',color:'var(--emerald)'},gold:{tag:'◈ Strategic',color:'var(--gold)'},blue:{tag:'◎ Market Signal',color:'var(--sapphire)'},amber:{tag:'◇ Watch',color:'var(--amber-soft)'},violet:{tag:'◈ Growth Lever',color:'var(--violet)'}};
+function renderIntelligence(insights) {
+  const actions = insights.filter(i=>i.type==='red').length;
+  document.getElementById('chip-intel').textContent = actions;
+  document.getElementById('intel-kpis').innerHTML =
+    kpiCard('Action Items','<span style="color:var(--crimson)">'+actions+'</span>','↓ ' + actions + ' critical','down','red') +
+    kpiCard('Signals',insights.filter(i=>i.type==='blue').length,'↑ live data','up','gold') +
+    kpiCard('Opportunities',insights.filter(i=>i.type==='green').length,'↑ high confidence','up','green') +
+    kpiCard('Total Insights',insights.length,'→ all types','flat','blue');
+  document.getElementById('insights-grid').innerHTML = insights.length ? insights.map(i=>{
+    const m = insightMeta[i.type]||insightMeta.blue;
+    const ts = i.created_at ? new Date(i.created_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
+    return `<div class="insight-card ${i.type||'blue'}">
+      <div class="insight-tag" style="color:${m.color}">${m.tag}</div>
+      <div class="insight-text"><strong>${i.title}</strong> ${i.detail||''}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+        <span class="insight-ts">${ts}</span>
+        <button class="btn btn-danger btn-sm" onclick="deleteRecord('intelligence',${i.id})">✕</button>
+      </div>
+    </div>`; }).join('') : emptyState('◎','No insights yet','Run analysis or add insights manually to populate this panel');
+}
+async function saveInsight() {
+  const data = {title:document.getElementById('fis-title').value,detail:document.getElementById('fis-detail').value,type:document.getElementById('fis-type').value};
+  if (!data.title || !data.detail) { toast('Title and detail required','error'); return; }
+  if (DB_READY) { const {error} = await db.from('intelligence').insert([data]); if (error) { toast('Error: '+error.message,'error'); return; } }
+  else { DEMO.intelligence.unshift({...data,id:Date.now(),created_at:new Date().toISOString()}); }
+  toast('Insight added','success'); closeModal(); loadIntelligence();
+}
+
+// ── DELETE RECORD ──
+async function deleteRecord(table, id) {
+  if (!confirm('Delete this record?')) return;
+  if (DB_READY) {
+    const {error} = await db.from(table).delete().eq('id',id);
+    if (error) { toast('Delete failed: '+error.message,'error'); return; }
+  } else {
+    const k = {clients:'clients',campaigns:'campaigns',agents:'agents',products:'products',listings:'listings',intelligence:'intelligence'}[table];
+    if (k) DEMO[k] = DEMO[k].filter(r=>r.id!==id);
+  }
+  toast('Deleted','info');
+  const reloaders = {clients:loadClients,campaigns:loadCampaigns,agents:loadAgents,products:loadProducts,listings:loadMarketplace,intelligence:loadIntelligence};
+  if (reloaders[table]) reloaders[table]();
+}
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded', () => {
+  initSupabase();
+  document.getElementById('fi-due').valueAsDate = new Date(Date.now() + 14*86400000);
+});
+</script>
+
+<!-- ═══════════════════════════════════════════════════════
+     SUPABASE SCHEMA — RUN THIS IN YOUR SUPABASE SQL EDITOR
+═══════════════════════════════════════════════════════
+Copy everything below and run it in:
+  supabase.com → Your Project → SQL Editor → New Query
+
+-- CLIENTS TABLE
+create table clients (
+  id bigserial primary key,
+  company text not null,
+  contact text,
+  industry text,
+  mrr numeric default 0,
+  stage text default 'prospect',
+  next_action text,
+  notes text,
+  source text,
+  created_at timestamptz default now()
+);
+
+-- AGENTS TABLE
+create table agents (
+  id bigserial primary key,
+  name text not null,
+  type text,
+  status text default 'idle',
+  health text default 'A',
+  description text,
+  tasks_today int default 0,
+  metric_a numeric default 0,
+  metric_a_label text,
+  created_at timestamptz default now()
+);
+
+-- CAMPAIGNS TABLE
+create table campaigns (
+  id bigserial primary key,
+  name text not null,
+  channel text,
+  status text default 'draft',
+  audience text,
+  sent int default 0,
+  open_rate numeric default 0,
+  replies int default 0,
+  meetings int default 0,
+  created_at timestamptz default now()
+);
+
+-- INVOICES TABLE
+create table invoices (
+  id bigserial primary key,
+  client text not null,
+  amount numeric not null,
+  due_date date,
+  status text default 'draft',
+  description text,
+  created_at timestamptz default now()
+);
+
+-- FINANCIALS TABLE
+create table financials (
+  id bigserial primary key,
+  period text,
+  revenue numeric default 0,
+  net_profit numeric default 0,
+  expenses numeric default 0,
+  income_lines jsonb default '[]',
+  expense_lines jsonb default '[]',
+  created_at timestamptz default now()
+);
+
+-- PRODUCTS TABLE
+create table products (
+  id bigserial primary key,
+  title text not null,
+  column text default 'backlog',
+  priority text default 'med',
+  tag text,
+  created_at timestamptz default now()
+);
+
+-- LISTINGS TABLE
+create table listings (
+  id bigserial primary key,
+  title text not null,
+  platform text,
+  revenue numeric default 0,
+  rating numeric,
+  orders int default 0,
+  created_at timestamptz default now()
+);
+
+-- INTELLIGENCE TABLE
+create table intelligence (
+  id bigserial primary key,
+  title text not null,
+  detail text,
+  type text default 'blue',
+  created_at timestamptz default now()
+);
+
+-- ROW LEVEL SECURITY (enable after setup)
+-- alter table clients enable row level security;
+-- (repeat for each table, then add policies for your user)
+═══════════════════════════════════════════════════════ -->
+
+</body>
+</html>
